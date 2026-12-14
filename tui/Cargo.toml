@@ -1,0 +1,42 @@
+[package]
+name = "zxsn"
+version = "2.0.0"
+authors = ["FasterHLM", "Claude (Anthropic)"]
+edition = "2021"
+rust-version = "1.88"
+
+[dependencies]
+zxsn-core = { path = "../core" }
+ratatui = "0.29"
+crossterm = "0.28"
+unicode-width = "0.2"
+serde = { version = "1", features = ["derive"] }
+toml = "0.8"
+# The zxart.ee panel: its JSON answers.
+serde_json = "1"
+# The ZXDB index file: deflated (the same pinned build as the core crate).
+flate2 = { version = "=1.1.10", default-features = false, features = ["rust_backend"] }
+
+[features]
+default = ["net"]
+# HTTPS for the zxart.ee panel. Off, the panel says it cannot connect: for a
+# `cargo check --target x86_64-unknown-linux-gnu --no-default-features` on a
+# machine without a C compiler for Linux (rustls' ring compiles C there).
+net = ["dep:ureq", "dep:winreg"]
+
+# Windows and macOS use the system's TLS (SChannel, Security.framework: no C
+# code to build), elsewhere rustls. On Windows also the system proxy (the
+# Internet settings in the registry, read with winreg in zxart/net.rs: ureq's
+# own `win-system-proxy` turns `ProxyServer = http://host:port` into
+# `http://http://host:port` and fails) when no *_PROXY variable is set.
+[target.'cfg(any(windows, target_os = "macos"))'.dependencies]
+ureq = { version = "3.5", default-features = false, features = ["gzip", "native-tls-no-default"], optional = true }
+[target.'cfg(windows)'.dependencies]
+winreg = { version = "0.56", optional = true }
+[target.'cfg(not(any(windows, target_os = "macos")))'.dependencies]
+ureq = { version = "3.5", default-features = false, features = ["gzip", "rustls"], optional = true }
+
+# Pinned as before (newer ones pull more windows-sys); windows-sys 0.61 is in
+# the tree anyway now (native-tls, winreg): windows-gnu builds need dlltool (gnu-tools).
+[dev-dependencies]
+tempfile = "=3.14.0"

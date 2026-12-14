@@ -1,0 +1,355 @@
+name: release
+
+# Builds the window program sn for Windows, Linux and macOS. A pushed tag `v*`
+# publishes it as a GitHub release; a manual run only keeps it as artifacts.
+# Windows: .zip (exe signed with a self-signed certificate); Linux: .deb and .tar.gz;
+# macOS: .dmg with "Spectrum Navigator.app" (Apple Silicon, ad-hoc signed).
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  # Added to the version in the file names: 2.0 is published as 2_0f.
+  SN_SUFFIX: f
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-pc-windows-gnu
+      # MinGW binutils give windres (the icon) and dlltool; libshlwapi.a is linked
+      # by the window (gui/build.rs searches gnu-tools).
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          install: mingw-w64-x86_64-gcc mingw-w64-x86_64-binutils
+          path-type: inherit
+      - name: MinGW on PATH, shlwapi in gnu-tools
+        shell: pwsh
+        run: |
+          $mingw = "${{ runner.temp }}\msys64\mingw64"
+          echo "$mingw\bin" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          New-Item -ItemType Directory -Force gnu-tools | Out-Null
+          Copy-Item "$mingw\lib\libshlwapi.a" gnu-tools\
+      - name: Build
+        run: cargo build --release --locked -p zxsn-gui --bin sn --target x86_64-pc-windows-gnu
+      # A self-signed code signing certificate made for this build: the exe carries a
+      # signature (publisher "Spectrum Navigator"). The zip holds sn.exe, sn.toml and the docs.
+      - name: Sign
+        shell: pwsh
+        run: |
+          $exe = "target\x86_64-pc-windows-gnu\release\sn.exe"
+          $cert = New-SelfSignedCertificate -Type CodeSigningCert -Subject "CN=Spectrum Navigator" `
+            -CertStoreLocation Cert:\CurrentUser\My -KeyAlgorithm RSA -KeyLength 3072 -NotAfter (Get-Date).AddYears(5)
+          $sig = Set-AuthenticodeSignature -FilePath $exe -Certificate $cert -HashAlgorithm SHA256 `
+            -TimestampServer "http://timestamp.digicert.com"
+          if (-not $sig.SignerCertificate) { throw "signing failed: $($sig.StatusMessage)" }
+          Get-AuthenticodeSignature $exe | Format-List Status, StatusMessage, SignerCertificate, TimeStamperCertificate
+      - name: Package
+        shell: bash
+        run: |
+          ver=$(sed -n 's/^version = "\(.*\)"/\1/p' gui/Cargo.toml | head -1)
+          ver=$(echo "$ver" | sed -E 's/^([0-9]+\.[0-9]+)\.0$/\1/')  # 2.0.0 is published as 2.0, 2.0.10 stays
+          tag="$(echo "$ver" | tr . _)$SN_SUFFIX"  # in the file names: 2_0f
+          dir="spectrum-navigator_${tag}_windows-x86_64"
+          mkdir "$dir"
+          cp target/x86_64-pc-windows-gnu/release/sn.exe assets/sn.toml "$dir/"
+          # the guide and the format descriptions in all languages, as in bin\
+          cp docs/read_me.ru.md "$dir/"
+          cp docs/formats.ru.md docs/formats-spec.ru.md "$dir/"
+          for l in en es it sk cz pl; do cp "docs/read_me.$l.md" "docs/formats.$l.md" "docs/formats-spec.$l.md" "$dir/"; done
+          7z a "$dir.zip" "$dir" > /dev/null
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sn-windows
+          path: spectrum-navigator_*_windows-x86_64.zip
+
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: GUI libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxkbcommon-dev libgl1-mesa-dev libwayland-dev \
+            libx11-dev libxcursor-dev libxrandr-dev libxi-dev
+      - name: Build
+        run: |
+          cargo build --release --locked -p zxsn-gui --bin sn
+          for s in 32 48 64 128 256 512; do
+            cargo run --release --locked -p zxsn-gui --example icon_png -- sn-$s.png $s
+          done
+      - name: Package (.tar.gz and .deb)
+        run: |
+          # The package version is the program's own (gui/Cargo.toml).
+          ver=$(sed -n 's/^version = "\(.*\)"/\1/p' gui/Cargo.toml | head -1)
+          ver=$(echo "$ver" | sed -E 's/^([0-9]+\.[0-9]+)\.0$/\1/')  # 2.0.0 is published as 2.0, 2.0.10 stays
+          tag="$(echo "$ver" | tr . _)$SN_SUFFIX"  # in the file names: 2_0f
+          dir="spectrum-navigator_${tag}_linux-x86_64"
+          mkdir "$dir"
+          cp target/release/sn assets/sn.toml "$dir/"
+          # the guide and the format descriptions in all languages, as in bin\
+          cp docs/read_me.ru.md "$dir/"
+          cp docs/formats.ru.md docs/formats-spec.ru.md "$dir/"
+          for l in en es it sk cz pl; do cp "docs/read_me.$l.md" "docs/formats.$l.md" "docs/formats-spec.$l.md" "$dir/"; done
+          tar czf "$dir.tar.gz" "$dir"
+          # The package installs the command /usr/bin/sn and a menu entry.
+          pkg=deb/spectrum-navigator
+          install -Dm755 target/release/sn "$pkg/usr/bin/sn"
+          install -Dm644 -t "$pkg/usr/share/doc/spectrum-navigator" README.ru.md README.en.md
+          install -Dm644 DESCRIPTION.md "$pkg/usr/share/doc/spectrum-navigator/DESCRIPTION.md"
+          # The template of the settings; each user's are in ~/.config/spectrum-navigator/sn.toml.
+          install -Dm644 assets/sn.toml "$pkg/usr/share/spectrum-navigator/sn.toml"
+          doc="$pkg/usr/share/doc/spectrum-navigator"
+          mkdir -p "$doc"
+          # the guide and the format descriptions in all languages, as in bin\
+          cp docs/read_me.ru.md "$doc/"
+          cp docs/formats.ru.md docs/formats-spec.ru.md "$doc/"
+          for l in en es it sk cz pl; do cp "docs/read_me.$l.md" "docs/formats.$l.md" "docs/formats-spec.$l.md" "$doc/"; done
+          for s in 32 48 64 128 256 512; do
+            install -Dm644 sn-$s.png "$pkg/usr/share/icons/hicolor/${s}x${s}/apps/spectrum-navigator.png"
+          done
+          mkdir -p "$pkg/usr/share/applications"
+          cat > "$pkg/usr/share/applications/spectrum-navigator.desktop" <<DESKTOP
+          [Desktop Entry]
+          Type=Application
+          Name=Spectrum Navigator
+          Comment=File manager for Sinclair and compatible computer images
+          Exec=sn
+          Icon=spectrum-navigator
+          Terminal=false
+          Categories=Utility;FileManager;
+          DESKTOP
+          sed -i 's/^          //' "$pkg/usr/share/applications/spectrum-navigator.desktop"
+          mkdir -p "$pkg/DEBIAN"
+          cat > "$pkg/DEBIAN/control" <<CTRL
+          Package: spectrum-navigator
+          Version: $ver
+          Section: utils
+          Priority: optional
+          Architecture: amd64
+          Depends: libc6, libgl1, libxkbcommon0, libxkbcommon-x11-0, libx11-6, libxcursor1, libxrandr2, libxi6
+          Recommends: libwayland-client0, libwayland-cursor0, libwayland-egl1
+          Maintainer: FasterHLM
+          Homepage: https://github.com/FasterHLM/spectrum-navigator
+          Description: two-panel file manager for Sinclair and compatible computer images (command: sn)
+           TRD, SCL, FDI, FDD, TAP, TZX, ZX Microdrive MDR, DSK, D80/D40, MBD/MBH, MGT, SAM Coupé SAD, QL, QL MDV, QL QXL.WIN, Next NEX, TS-Config SPG, IF2 ROM and Timex DCK cartridges, ZX81 P, SD card images, ZIP.
+           Based on zxsn by RomanRom2 (https://zxsn.ru).
+          CTRL
+          sed -i 's/^          //' "$pkg/DEBIAN/control"
+          dpkg-deb --build --root-owner-group "$pkg" "spectrum-navigator_${tag}_amd64.deb"
+          dpkg-deb --info "spectrum-navigator_${tag}_amd64.deb"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sn-linux
+          path: |
+            spectrum-navigator_*_linux-x86_64.tar.gz
+            spectrum-navigator_*_amd64.deb
+
+  macos:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin
+      - name: Build (Apple Silicon)
+        env:
+          # the oldest macOS, the same as LSMinimumSystemVersion (checked below)
+          MACOSX_DEPLOYMENT_TARGET: '11.0'
+        run: |
+          cargo build --release --locked -p zxsn-gui --bin sn --target aarch64-apple-darwin
+          cargo run --release --locked -p zxsn-gui --example icon_png -- sn-1024.png 1024
+      - name: App bundle
+        run: |
+          ver=$(sed -n 's/^version = "\(.*\)"/\1/p' gui/Cargo.toml | head -1)
+          ver=$(echo "$ver" | sed -E 's/^([0-9]+\.[0-9]+)\.0$/\1/')  # 2.0.0 is published as 2.0, 2.0.10 stays
+          tag="$(echo "$ver" | tr . _)$SN_SUFFIX"  # in the file names: 2_0f
+          app="dmg/Spectrum Navigator.app"
+          mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
+          cp target/aarch64-apple-darwin/release/sn "$app/Contents/MacOS/sn"
+          file "$app/Contents/MacOS/sn"
+          # Contents/Resources/sn.toml is the template; the settings are kept in
+          # ~/Library/Application Support/Spectrum Navigator/sn.toml (the signed app is never written).
+          cp assets/sn.toml "$app/Contents/Resources/"
+          set="sn.iconset"
+          mkdir "$set"
+          for s in 16 32 128 256 512; do
+            sips -z $s $s sn-1024.png --out "$set/icon_${s}x${s}.png" > /dev/null
+            sips -z $((s*2)) $((s*2)) sn-1024.png --out "$set/icon_${s}x${s}@2x.png" > /dev/null
+          done
+          iconutil -c icns "$set" -o "$app/Contents/Resources/sn.icns"
+          cat > "$app/Contents/Info.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>CFBundleName</key><string>Spectrum Navigator</string>
+            <key>CFBundleDisplayName</key><string>Spectrum Navigator</string>
+            <key>CFBundleIdentifier</key><string>io.github.fasterhlm.spectrum-navigator</string>
+            <key>CFBundleExecutable</key><string>sn</string>
+            <key>CFBundleIconFile</key><string>sn</string>
+            <key>CFBundlePackageType</key><string>APPL</string>
+            <key>CFBundleShortVersionString</key><string>$ver</string>
+            <key>CFBundleVersion</key><string>$ver</string>
+            <key>CFBundleInfoDictionaryVersion</key><string>6.0</string>
+            <key>CFBundleDevelopmentRegion</key><string>en</string>
+            <key>LSMinimumSystemVersion</key><string>11.0</string>
+            <key>LSApplicationCategoryType</key><string>public.app-category.utilities</string>
+            <key>NSPrincipalClass</key><string>NSApplication</string>
+            <key>NSHighResolutionCapable</key><true/>
+          </dict>
+          </plist>
+          PLIST
+          sed -i '' 's/^          //' "$app/Contents/Info.plist"
+          plutil -lint "$app/Contents/Info.plist"
+          # The oldest macOS it runs on, as xpeccy-plus checks its bundle: Info.plist says it,
+          # and the binary must not ask for a newer one (dyld would refuse the app there).
+          floor=$(plutil -extract LSMinimumSystemVersion raw "$app/Contents/Info.plist")
+          minos=$(vtool -show-build "$app/Contents/MacOS/sn" | awk '$1 == "minos" { print $2 }')
+          echo "LSMinimumSystemVersion $floor, binary minos $minos"
+          if awk -v a="$minos" -v b="$floor" 'BEGIN { split(a, x, "."); split(b, y, "."); exit !(x[1] * 100 + x[2] > y[1] * 100 + y[2]) }'; then
+            echo "the binary needs macOS $minos, Info.plist says $floor"; exit 1
+          fi
+      # Ad-hoc signature (no Apple developer certificate): enough for Apple Silicon to run
+      # the program, but Gatekeeper still refuses a downloaded copy until its quarantine
+      # mark is removed (see "Установка - Install.txt" in the .dmg).
+      - name: Sign and package (.dmg)
+        run: |
+          ver=$(sed -n 's/^version = "\(.*\)"/\1/p' gui/Cargo.toml | head -1)
+          ver=$(echo "$ver" | sed -E 's/^([0-9]+\.[0-9]+)\.0$/\1/')  # 2.0.0 is published as 2.0, 2.0.10 stays
+          tag="$(echo "$ver" | tr . _)$SN_SUFFIX"  # in the file names: 2_0f
+          app="dmg/Spectrum Navigator.app"
+          # as xpeccy-plus does: Finder data or a quarantine mark makes codesign fail
+          xattr -cr "$app"
+          codesign --force --deep --sign - --identifier io.github.fasterhlm.spectrum-navigator "$app"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          codesign -dv "$app" 2>&1 | head -20
+          ln -s /Applications dmg/Applications
+          cp README.ru.md README.en.md DESCRIPTION.md dmg/
+          # the guide and the format descriptions in all languages, as in bin\
+          cp docs/read_me.ru.md "dmg/"
+          cp docs/formats.ru.md docs/formats-spec.ru.md "dmg/"
+          for l in en es it sk cz pl; do cp "docs/read_me.$l.md" "docs/formats.$l.md" "docs/formats-spec.$l.md" "dmg/"; done
+          cat > "dmg/Установка - Install.txt" <<'TXT'
+          УСТАНОВКА
+
+          1. Перетащите «Spectrum Navigator» на папку «Программы» (Applications) рядом.
+          2. Запустите его из «Программ». Программа подписана без сертификата Apple, поэтому
+             скачанный образ macOS (Gatekeeper) пропускает только вручную: в первый раз
+             macOS скажет, что не может проверить её, — нажмите «Готово».
+          3. Откройте «Системные настройки» → «Конфиденциальность и безопасность», внизу
+             у строки про «Spectrum Navigator» нажмите «Всё равно открыть» и подтвердите.
+             Дальше программа запускается как обычно.
+
+          Если кнопки «Всё равно открыть» нет: откройте Терминал (Программы → Утилиты →
+          Терминал) и выполните одну команду, она снимает пометку «скачано из интернета»:
+
+             xattr -dr com.apple.quarantine "/Applications/Spectrum Navigator.app"
+
+          Настройки: ~/Library/Application Support/Spectrum Navigator/sn.toml
+
+          ----------------------------------------------------------------------------
+
+          INSTALL
+
+          1. Drag "Spectrum Navigator" onto the Applications folder next to it.
+          2. Start it from Applications. The app is signed without an Apple certificate, so
+             macOS (Gatekeeper) lets the downloaded image through only by hand: the first
+             time macOS says it cannot verify it, click "Done".
+          3. Open System Settings → Privacy & Security, click "Open Anyway" next to the line
+             about "Spectrum Navigator" at the bottom and confirm. From then on it starts as usual.
+
+          If there is no "Open Anyway" button: open Terminal (Applications → Utilities →
+          Terminal) and run this one command; it removes the downloaded-from-the-internet mark:
+
+             xattr -dr com.apple.quarantine "/Applications/Spectrum Navigator.app"
+          TXT
+          sed -i '' 's/^          //' "dmg/Установка - Install.txt"
+          out="spectrum-navigator_${tag}_macos-arm64.dmg"
+          # As xpeccy-plus makes its .dmg, which opens on other Macs: HFS+ and no signature
+          # on the image itself. An ad-hoc signed image is judged by Gatekeeper on its own
+          # and fails, and then the app in it is refused with no "Open Anyway" offered.
+          hdiutil create -volname "Spectrum Navigator" -srcfolder dmg -fs HFS+ -ov -format UDZO "$out"
+      # The .dmg is what people get, so test that: the app from the mounted image must
+      # start and keep running; then, copied and marked as downloaded, it must run once
+      # the mark is removed as the note in the .dmg says.
+      - name: Test the .dmg
+        timeout-minutes: 5
+        run: |
+          out=$(ls spectrum-navigator_*_macos-arm64.dmg)
+          mnt="$RUNNER_TEMP/dmg"
+          hdiutil attach "$out" -nobrowse -readonly -mountpoint "$mnt"
+          ls -la "$mnt"
+          run_check() {
+            "$1/Contents/MacOS/sn" > run.log 2>&1 &
+            pid=$!
+            sleep 8
+            if kill -0 $pid 2>/dev/null; then echo "running: $1"; kill $pid; wait $pid 2>/dev/null || true
+            else echo "::error::the program exited: $1"; cat run.log; exit 1; fi
+          }
+          run_check "$mnt/Spectrum Navigator.app"
+          app="$RUNNER_TEMP/Spectrum Navigator.app"
+          cp -R "$mnt/Spectrum Navigator.app" "$app"
+          xattr -w com.apple.quarantine "0083;$(printf %x $(date +%s));Safari;" "$app"
+          xattr -dr com.apple.quarantine "$app"
+          codesign --verify --deep --strict "$app"
+          spctl -a -vv -t exec "$app" || true
+          open -n "$app"
+          sleep 8
+          pgrep -x sn && echo "running after open" || { echo "::error::not running after open"; exit 1; }
+          pkill -x sn || true
+          hdiutil detach "$mnt" -force || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sn-macos
+          path: spectrum-navigator_*_macos-arm64.dmg
+
+  # The suite has only ever run on Windows; this shows how it fares elsewhere
+  # without blocking a release.
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - name: GUI libraries (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libxkbcommon-dev libgl1-mesa-dev libwayland-dev \
+            libx11-dev libxcursor-dev libxrandr-dev libxi-dev
+      - run: cargo test --workspace --locked
+
+  release:
+    needs: [windows, linux, macos]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          body: |
+            Spectrum Navigator (sn) — двухпанельный файловый менеджер для образов Sinclair и совместимых компьютеров. Развитие [ZX Spectrum Navigator](https://zxsn.ru) (RomanRom2).
+
+            - **Windows:** `.zip` с `sn.exe`, `sn.toml`, руководством `read_me`, обзором форматов `formats` и их описанием `formats-spec` на 7 языках (ru, en, es, it, sk, cz, pl). Перед распаковкой снимите блокировку архива (Свойства → Разблокировать).
+            - **Linux:** `.deb` или `.tar.gz` с теми же документами; Ubuntu 22.04 / Debian 12 и новее.
+            - **macOS (Apple Silicon):** `.dmg`, macOS 11 и новее. Перетащите «Spectrum Navigator» в «Программы»; программа подписана без сертификата Apple, поэтому скачанный образ macOS пропускает через Gatekeeper только вручную: при первом запуске разрешите её в «Системные настройки» → «Конфиденциальность и безопасность» → «Всё равно открыть» (подробно — «Установка - Install.txt» в образе).
+
+            Описание каждого поддерживаемого формата: [docs/formats.ru.md](https://github.com/FasterHLM/spectrum-navigator/blob/main/docs/formats.ru.md).

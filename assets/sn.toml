@@ -1,0 +1,35 @@
+# Spectrum Navigator settings (sn.toml, TOML). Next to sn.exe / sn it makes the
+# program portable: settings are read and written here. Otherwise they are in
+# %APPDATA%\Spectrum Navigator, ~/.config/spectrum-navigator or, on macOS,
+# ~/Library/Application Support/Spectrum Navigator (this file is the template).
+# sn updates it itself on exit (autosave) and on Shift+F9 (Save setup): only
+# the keys of [ui] autosave, [copy], [panels], [viewer], [window] and [colors]
+# are changed or added; comments, [keys] and everything else stay as they are.
+
+[ui]
+autosave = true             # save the setup on exit (FAR's Auto save setup)
+
+[copy]
+hobeta_start_addr = 32768   # start address for files without a Hobeta header
+no_hob_naming = 1           # pieces of a large file: 1 = type '0','1',...; 0 = number in the name
+auto_move = false           # compact the catalog right after a delete
+
+[keys]                      # over the default key map, e.g.:
+# "alt+q" = "Quit"
+
+[colors]                    # Options > Colors; a colour is "text on background"
+scheme = "sn"               # sn, far or black; then colours over it, e.g.:
+# panel_text = "lightcyan on blue"
+
+[favorites]                 # folders of the drive menu (Alt+F1/Alt+F2), keys 1..9, 0;
+# the paths below are samples: put your own folders
+# "Images" = 'D:\ZX\images'
+# "Games" = "~/zx/games"
+
+[emulator]                  # Shift+Enter runs the file under the cursor (or the open image) in it;
+# the paths below are samples: put your own emulator
+# command = 'C:\Emul\Unreal\unreal.exe'
+# args = ["%f"]             # %f = the file's full path (the default)
+# [emulator.ext]            # a command of its own for an extension (same args):
+# trd = 'C:\Emul\Unreal\unreal.exe'
+# nex = 'C:\Emul\CSpect\CSpect.exe'

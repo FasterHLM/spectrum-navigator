@@ -1,0 +1,32 @@
+[package]
+name = "zxsn-gui"
+version = "2.0.0"
+authors = ["FasterHLM", "Claude (Anthropic)"]
+edition = "2021"
+rust-version = "1.88"
+
+[[bin]]
+name = "sn"
+path = "src/main.rs"
+
+[features]
+default = ["net"]
+# The zxart.ee panel's HTTPS (see the zxsn crate's `net`).
+net = ["zxsn/net"]
+
+[dependencies]
+zxsn = { path = "../tui", default-features = false }
+zxsn-core = { path = "../core" }
+ratatui = "0.29"
+crossterm = "0.28"
+# Pinned exactly; glow only (no wgpu), no accesskit.
+eframe = { version = "=0.31.1", default-features = false, features = ["glow", "default_fonts", "wayland", "x11"] }
+
+[dev-dependencies]
+# The version epaint already pulls; used to check glyph coverage of Hack.
+ab_glyph = "0.2"
+
+# The winit eframe already uses (the same version), for one macOS setting: no
+# default app menu, so Cmd+Q reaches the window and stops an operation safely.
+[target.'cfg(target_os = "macos")'.dependencies]
+winit = { version = "=0.30.13", default-features = false }

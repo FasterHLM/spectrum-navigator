@@ -1,0 +1,27 @@
+[package]
+name = "zxsn-core"
+version = "2.0.0"
+authors = ["FasterHLM", "Claude (Anthropic)"]
+edition = "2021"
+rust-version = "1.88"
+
+[lib]
+name = "zxsn_core"
+
+[dependencies]
+thiserror = "1"
+# Pinned exactly; rust_backend (miniz_oxide) keeps the build free of C code and windows-sys.
+flate2 = { version = "=1.1.10", default-features = false, features = ["rust_backend"] }
+crc32fast = "=1.5.2"
+# Pinned exactly; no chrono (its clock feature pulls windows-* with raw-dylib).
+fatfs = { version = "=0.3.6", default-features = false, features = ["std", "alloc"] }
+# 7z archives, pure Rust; =0.20.2 is the last for Rust 1.85 (later ones need 1.93).
+sevenz-rust2 = { version = "=0.20.2", default-features = false, features = ["ppmd", "bzip2", "deflate"] }
+# RAR archives: the official UnRAR library (C++), built with the crate (needs a C++ compiler).
+unrar = "=0.5.8"
+
+# Pinned: newer tempfile pulls windows-sys 0.61, which needs dlltool on windows-gnu.
+[dev-dependencies]
+tempfile = "=3.14.0"
+# Writes the 7z archives of the tests.
+sevenz-rust2 = { version = "=0.20.2", default-features = false, features = ["compress"] }

@@ -1,0 +1,4 @@
+assets/*.ico binary
+assets/*.png binary
+*.sh text eol=lf
+*.md text eol=lf

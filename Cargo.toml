@@ -1,0 +1,15 @@
+[workspace]
+resolver = "2"
+members = ["core", "tui", "gui"]
+
+# A small program at the same speed: no debug symbols, the whole program
+# optimised at once (sn.exe 21.6 MB -> 7.4 MB). Not panic = "abort": the SD
+# code catches the FAT library's panics on damaged images.
+[profile.release]
+strip = true
+lto = "fat"
+codegen-units = 1
+
+# unrar_sys with its build script changed for windows-gnu (see vendor/unrar_sys/build.rs).
+[patch.crates-io]
+unrar_sys = { path = "vendor/unrar_sys" }

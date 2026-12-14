@@ -1,0 +1,30 @@
+УСТАНОВКА
+
+1. Перетащите «Spectrum Navigator» на папку «Программы» (Applications) рядом.
+2. Запустите его из «Программ». Программа подписана без сертификата Apple, поэтому
+   в первый раз macOS скажет, что не может проверить её, — нажмите «Готово».
+3. Откройте «Системные настройки» → «Конфиденциальность и безопасность», внизу
+   у строки про «Spectrum Navigator» нажмите «Всё равно открыть» и подтвердите.
+   Дальше программа запускается как обычно.
+
+Если кнопки «Всё равно открыть» нет: откройте Терминал (Программы → Утилиты →
+Терминал) и выполните одну команду, она снимает пометку «скачано из интернета»:
+
+   xattr -dr com.apple.quarantine "/Applications/Spectrum Navigator.app"
+
+Настройки: ~/Library/Application Support/Spectrum Navigator/sn.toml
+
+----------------------------------------------------------------------------
+
+INSTALL
+
+1. Drag "Spectrum Navigator" onto the Applications folder next to it.
+2. Start it from Applications. The app is signed without an Apple certificate, so
+   the first time macOS says it cannot verify it: click "Done".
+3. Open System Settings → Privacy & Security, click "Open Anyway" next to the line
+   about "Spectrum Navigator" at the bottom and confirm. From then on it starts as usual.
+
+If there is no "Open Anyway" button: open Terminal (Applications → Utilities →
+Terminal) and run this one command; it removes the downloaded-from-the-internet mark:
+
+   xattr -dr com.apple.quarantine "/Applications/Spectrum Navigator.app"

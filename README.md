@@ -156,3 +156,7 @@
 ## Авторы
 
 FasterHLM, Claude (Anthropic). На основе ZX Spectrum Navigator автора RomanRom2.
+
+## Лицензия
+
+MIT — см. [LICENSE](LICENSE). Исходники UnRAR в `vendor/` — под собственной лицензией UnRAR.

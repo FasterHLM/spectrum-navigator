@@ -80,7 +80,7 @@ codesign --force --deep --sign - --identifier io.github.fasterhlm.spectrum-navig
 codesign --verify --deep --strict --verbose=2 "$app"
 
 ln -s /Applications "$stage/Applications"
-cp README.ru.md README.en.md DESCRIPTION.md "$stage/"
+cp README.ru.md README.en.md DESCRIPTION.md LICENSE "$stage/"
 # the guide and the format descriptions in all languages, as in bin/
 cp docs/read_me.ru.md "$stage/"
 cp docs/formats.ru.md docs/formats-spec.ru.md "$stage/"

@@ -156,3 +156,7 @@ Rust 1.88+ and a C++ compiler (for the UnRAR library) are required.
 ## Authors
 
 FasterHLM, Claude (Anthropic). Based on ZX Spectrum Navigator by RomanRom2.
+
+## License
+
+MIT, see [LICENSE](LICENSE). The UnRAR sources in `vendor/` are under their own UnRAR license.

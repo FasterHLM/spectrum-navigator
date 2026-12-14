@@ -31,7 +31,7 @@ dir="spectrum-navigator_${tag}_linux-x86_64"
 rm -rf "$work/$dir"
 mkdir "$work/$dir"
 # The program and its portable settings: nothing else is needed to run it.
-cp "$target/release/sn" assets/sn.toml "$work/$dir/"
+cp "$target/release/sn" assets/sn.toml LICENSE "$work/$dir/"
 # The guide and the format descriptions in four languages, as in bin/.
 cp docs/read_me.ru.md "$work/$dir/"
 cp docs/formats.ru.md docs/formats-spec.ru.md "$work/$dir/"
@@ -45,6 +45,7 @@ pkg="$work/deb/spectrum-navigator"
 install -Dm755 "$target/release/sn" "$pkg/usr/bin/sn"
 install -Dm644 -t "$pkg/usr/share/doc/spectrum-navigator" README.ru.md README.en.md
 install -Dm644 DESCRIPTION.md "$pkg/usr/share/doc/spectrum-navigator/DESCRIPTION.md"
+install -Dm644 LICENSE "$pkg/usr/share/doc/spectrum-navigator/copyright"
 # The template of the settings; each user's are in ~/.config/spectrum-navigator/sn.toml.
 install -Dm644 assets/sn.toml "$pkg/usr/share/spectrum-navigator/sn.toml"
 # The guide, the format descriptions and the spec in four languages, as in bin/.

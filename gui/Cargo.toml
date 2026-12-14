@@ -3,6 +3,7 @@ name = "zxsn-gui"
 version = "2.0.0"
 authors = ["FasterHLM", "Claude (Anthropic)"]
 edition = "2021"
+license = "MIT"
 rust-version = "1.88"
 
 [[bin]]

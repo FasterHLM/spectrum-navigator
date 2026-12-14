@@ -60,7 +60,7 @@ jobs:
           tag="$(echo "$ver" | tr . _)$SN_SUFFIX"  # in the file names: 2_0f
           dir="spectrum-navigator_${tag}_windows-x86_64"
           mkdir "$dir"
-          cp target/x86_64-pc-windows-gnu/release/sn.exe assets/sn.toml "$dir/"
+          cp target/x86_64-pc-windows-gnu/release/sn.exe assets/sn.toml LICENSE "$dir/"
           # the guide and the format descriptions in all languages, as in bin\
           cp docs/read_me.ru.md "$dir/"
           cp docs/formats.ru.md docs/formats-spec.ru.md "$dir/"
@@ -95,7 +95,7 @@ jobs:
           tag="$(echo "$ver" | tr . _)$SN_SUFFIX"  # in the file names: 2_0f
           dir="spectrum-navigator_${tag}_linux-x86_64"
           mkdir "$dir"
-          cp target/release/sn assets/sn.toml "$dir/"
+          cp target/release/sn assets/sn.toml LICENSE "$dir/"
           # the guide and the format descriptions in all languages, as in bin\
           cp docs/read_me.ru.md "$dir/"
           cp docs/formats.ru.md docs/formats-spec.ru.md "$dir/"
@@ -106,6 +106,7 @@ jobs:
           install -Dm755 target/release/sn "$pkg/usr/bin/sn"
           install -Dm644 -t "$pkg/usr/share/doc/spectrum-navigator" README.ru.md README.en.md
           install -Dm644 DESCRIPTION.md "$pkg/usr/share/doc/spectrum-navigator/DESCRIPTION.md"
+          install -Dm644 LICENSE "$pkg/usr/share/doc/spectrum-navigator/copyright"
           # The template of the settings; each user's are in ~/.config/spectrum-navigator/sn.toml.
           install -Dm644 assets/sn.toml "$pkg/usr/share/spectrum-navigator/sn.toml"
           doc="$pkg/usr/share/doc/spectrum-navigator"
@@ -234,7 +235,7 @@ jobs:
           codesign --verify --deep --strict --verbose=2 "$app"
           codesign -dv "$app" 2>&1 | head -20
           ln -s /Applications dmg/Applications
-          cp README.ru.md README.en.md DESCRIPTION.md dmg/
+          cp README.ru.md README.en.md DESCRIPTION.md LICENSE dmg/
           # the guide and the format descriptions in all languages, as in bin\
           cp docs/read_me.ru.md "dmg/"
           cp docs/formats.ru.md docs/formats-spec.ru.md "dmg/"

@@ -38,6 +38,7 @@ $sig = Set-AuthenticodeSignature -FilePath $exe -Certificate $cert -HashAlgorith
     -TimestampServer 'http://timestamp.digicert.com'
 if (-not $sig.SignerCertificate) { throw "signing failed: $($sig.StatusMessage)" }
 Copy-Item (Join-Path $root 'assets\sn.toml') $dir
+Copy-Item (Join-Path $root 'LICENSE') $dir
 # The guide and the format descriptions in four languages, as in bin\.
 Copy-Item (Join-Path $root 'docs\read_me.ru.md') $dir
 Copy-Item (Join-Path $root 'docs\formats.ru.md') $dir

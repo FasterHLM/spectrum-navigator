@@ -458,7 +458,7 @@ const DSK: &[&str] = &[
 const MDOS: &[&str] = &[
     "D80/D40 (.d80 .d40, Didaktik MDOS): name (10 chars), type, start,",
     "  length, autostart line. F4: type and parameters; F9: name",
-    "  and type. Copying: P <-> TR-DOS B (autostart kept), others <-> Code.",
+    "  and type.",
     "  From the PC: Hobeta by its header, others whole as B. To the PC: F5",
     "  as Hobeta, Alt+F5 as raw (files over 65280 bytes: raw only).",
     "  A disk formatted to fewer tracks than its image opens; one cut short",
@@ -605,7 +605,7 @@ const KDI: &[&str] = &[
     "  to the PC or into other Spectrum images as tape-style files (BASIC",
     "  with its line, CODE at its address); F5 on a .kdi takes it apart.",
     "Writing: F5 in (a new file goes into the first free run of blocks that",
-    "  holds it, up to 64K; a TR-DOS or tape file gets the tape header),",
+    "  holds it, up to 64K),",
     "  F6 rename, F8 delete, F7 closes the gaps, F4 type and parameters,",
     "  Alt+L label. Disk or directory full are reported; names are unique.",
     "  Written as K-DOS 2.1 does (with the hash table of the names), checked",

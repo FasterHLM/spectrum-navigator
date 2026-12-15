@@ -173,7 +173,7 @@ Dyski Didaktik 80/40 z systemem MDOS.
 - Surowy zrzut: sektory po 512 bajtów, 9 na ścieżce, 2 strony, strony występują naprzemiennie. D40 — 360 KB, D80 — 720 KB.
 - Sektor startowy: format, etykieta, `SDOS`. Następnie 12-bitowa FAT (jeden wpis na sektor logiczny), katalog na 128 wpisów, dane od sektora 14.
 
-SN pokazuje nazwę (10), typ, początek, długość, wiersz autostartu. F4 zmienia typ i parametry, F9 — nazwę i typ. Program P staje się TR-DOS B z zachowaniem autostartu, reszta — Code. Odczyt, zapis, tworzenie (etykieta — nazwa obrazu). Dysk obcięty krócej niż jego układ otwiera się tylko do odczytu.
+SN pokazuje nazwę (10), typ, początek, długość, wiersz autostartu. F4 zmienia typ i parametry, F9 — nazwę i typ. Odczyt, zapis, tworzenie (etykieta — nazwa obrazu). Dysk obcięty krócej niż jego układ otwiera się tylko do odczytu.
 
 ---
 
@@ -273,7 +273,6 @@ Dyski Opus Discovery (Opus Supplies, 1984), także `.opu`.
 
 SN pokazuje nazwę, typ (P N C B, D — dane bez nagłówka), początek, długość, wiersz autostartu. Ctrl+L — sektory pliku. Kopiowanie na zewnątrz — jak pliki taśmowe, dane bez nagłówka — jako surowe bajty (`name.$d!`).
 - Zapis, jak w ROM Opusa: nowy plik trafia na początek największej wolnej przerwy; jeśli się nie mieści — „disk full”. Usuwanie (F8) usuwa wpis i zagęszcza katalog. F6 zmienia nazwę, F4 zmienia typ i parametry, Alt+L — etykietę, F7 przesuwa pliki ciasno do siebie. Nazwy na dysku nie powtarzają się.
-- Plik TR-DOS lub taśmy otrzymuje 7-bajtowy nagłówek: program — wiersz autostartu (`#8000`, jeśli go nie ma) i długość bez zmiennych, kod — adres, tablica — nazwę.
 - Dysk, który po plikach w katalogu ma śmieci, otwiera się tylko do odczytu.
 - Jeśli pierwszy sektor katalogu (wpis dysku i do 15 plików) został zamazany kopią sektora startowego (Scene+ 056), dysk otwiera się tylko do odczytu: katalog jest czytany od drugiego sektora, etykieta jest brana ze znacznika końca, o utracie informuje podsumowanie.
 - Pliki bez nagłówka (tekst Tasworda, PRINT#, ustawienia, listingi BASIC-a) mają typ D — to nie błąd: innego wariantu nagłówka w próbkach nie ma.
@@ -294,7 +293,6 @@ Dyski Kempston Disk Interface (czyli Sandy DISCO / FDD; DOS nazywa się KDOS; dy
 
 SN pokazuje nazwę, typ (P N C B), początek, długość, wiersz autostartu. Ctrl+L — etykieta, wolne bloki, bloki pliku. Kopiowanie na zewnątrz i do innych obrazów — jak pliki taśmowe (program z wierszem autostartu, kod z adresem). F5 na `.kdi` rozkłada jego pliki do innego obrazu. Obraz jest rozpoznawany po zawartości także w `.dsk`; Extended DSK z inną zawartością otwiera się jak dotąd.
 - Zapis i tworzenie wykonano według tych reguł, **ale nie sprawdzono ich na prawdziwym KDOS ani w emulatorach** — nie ma tu czym tego sprawdzić. Nowy plik trafia do pierwszego wolnego odcinka mapy, który go pomieści (nie mieści się — „disk full”; plik nie dłuższy niż 65535 bajtów, czyli 64 bloków), wpis — na pierwszą pozycję katalogu z zerowym bajtem w tablicy, tam też zapisywany jest skrót nazwy (wszystkie 144 zajęte — „directory full”); nazwy nie powtarzają się. Usuwanie (F8), jak w K-DOS, zwalnia bloki, wypełnia wpis `A5` i zeruje jego bajt w tablicy; pozostałe wpisy nie są przesuwane. F6 zmienia nazwę (skrót jest przeliczany), F4 zmienia typ i parametry, Alt+L — etykietę, F7 przesuwa pliki ciasno do siebie (w kolejności bloków, katalog się nie zmienia).
-- Plik TR-DOS lub taśmy otrzymuje wpis: program — wiersz autostartu (`#8000`, jeśli go nie ma) i długość bez zmiennych, kod — adres, tablica — nazwę tablicy w parametrze 1.
 - Tworzenie (F2): dysk 80 × 2, Extended DSK z twórcą `SN`; nagłówki ścieżek i wpis dysku są zgodne z pustymi próbkami (etykieta — nazwa pliku, w mapie zajęte bloki 200…204, cała reszta `A5`).
 
 ---

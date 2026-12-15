@@ -173,7 +173,7 @@ Discos Didaktik 80/40 con el sistema MDOS.
 - Volcado en bruto: sectores de 512 bytes, 9 por pista, 2 caras, las caras se alternan. D40 son 360 KB, D80 son 720 KB.
 - Sector de arranque: formato, etiqueta, `SDOS`. Después, una FAT de 12 bits (una entrada por sector lógico), un directorio de 128 entradas y los datos a partir del sector 14.
 
-SN muestra nombre (10), tipo, inicio, longitud, línea de autoejecución. F4 cambia el tipo y los parámetros, F9 — el nombre y el tipo. Un programa P pasa a ser un B de TR-DOS conservando la autoejecución; lo demás — Code. Lectura, escritura, creación (la etiqueta es el nombre de la imagen). Un disco truncado a un tamaño menor que su disposición se abre solo en lectura.
+SN muestra nombre (10), tipo, inicio, longitud, línea de autoejecución. F4 cambia el tipo y los parámetros, F9 — el nombre y el tipo. Lectura, escritura, creación (la etiqueta es el nombre de la imagen). Un disco truncado a un tamaño menor que su disposición se abre solo en lectura.
 
 ---
 
@@ -273,7 +273,6 @@ Discos Opus Discovery (Opus Supplies, 1984), también `.opu`.
 
 SN muestra nombre, tipo (P N C B, D — datos sin cabecera), inicio, longitud, línea de autoejecución. Ctrl+L — los sectores del archivo. La copia al exterior es como la de los archivos de cinta; los datos sin cabecera — como bytes en bruto (`name.$d!`).
 - Escritura, como en la ROM de Opus: un archivo nuevo se coloca al principio del hueco libre más grande; si no cabe — «disco lleno». La eliminación (F8) quita la entrada y compacta el directorio. F6 renombra, F4 cambia el tipo y los parámetros, Alt+L — la etiqueta, F7 compacta los archivos sin huecos. Los nombres en el disco no se repiten.
-- Un archivo de TR-DOS o de cinta recibe una cabecera de 7 bytes: un programa — la línea de autoejecución (`#8000` si no la hay) y la longitud sin variables, código — la dirección, una matriz — el nombre.
 - Un disco que tiene basura en el directorio después de los archivos se abre solo en lectura.
 - Si el primer sector del directorio (la entrada del disco y hasta 15 archivos) está sobrescrito por una copia del sector de arranque (Scene+ 056), el disco se abre solo en lectura: el directorio se lee desde el segundo sector, la etiqueta se toma del marcador de fin y la pérdida se indica en el resumen.
 - Los archivos sin cabecera (texto de Tasword, PRINT#, ajustes, listados BASIC) tienen el tipo D — no es un error: en las muestras no hay otra variante de cabecera.
@@ -294,7 +293,6 @@ Discos Kempston Disk Interface (también conocido como Sandy DISCO / FDD; el DOS
 
 SN muestra nombre, tipo (P N C B), inicio, longitud, línea de autoarranque. Ctrl+L — la etiqueta, bloques libres, bloques del archivo. La copia hacia fuera y a otras imágenes — como archivos de cinta (programa con línea de autoarranque, código con dirección). F5 sobre un `.kdi` extrae sus archivos a otra imagen. La imagen se reconoce por el contenido también en `.dsk`; un Extended DSK con otro contenido se abre como antes.
 - La escritura y la creación se hicieron según estas reglas, **pero no se han comprobado en un KDOS real ni en emuladores** — aquí no hay con qué comprobarlo. Un archivo nuevo va al primer tramo libre del mapa que lo contenga (no cabe — «disco lleno»; un archivo no supera 65535 bytes, es decir 64 bloques), la entrada — a la primera posición del directorio con byte cero en la tabla, allí también se escribe el hash del nombre (las 144 ocupadas — «directorio lleno»); los nombres no se repiten. La eliminación (F8), como en K-DOS, libera los bloques, rellena la entrada con `A5` y pone a cero su byte en la tabla; las demás entradas no se desplazan. F6 renombra (el hash se recalcula), F4 cambia el tipo y los parámetros, Alt+L — la etiqueta, F7 compacta los archivos (en el orden de los bloques, el directorio no cambia).
-- Un archivo de TR-DOS o de cinta recibe una entrada: programa — la línea de autoarranque (`#8000` si no la hay) y la longitud sin variables, código — la dirección, matriz — el nombre de la matriz en el parámetro 1.
 - Creación (F2): disco 80 × 2, Extended DSK con creador `SN`; las cabeceras de pista y el registro del disco coinciden con las muestras vacías (etiqueta — el nombre del archivo, en el mapa están ocupados los bloques 200…204, todo lo demás `A5`).
 
 ---

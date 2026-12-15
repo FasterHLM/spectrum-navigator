@@ -173,7 +173,7 @@ Dischi Didaktik 80/40 con il sistema MDOS.
 - Dump grezzo: settori da 512 byte, 9 per traccia, 2 lati, i lati si alternano. D40 è da 360 KB, D80 da 720 KB.
 - Settore di avvio: formato, etichetta, `SDOS`. Poi una FAT a 12 bit (una voce per settore logico), una directory di 128 voci, dati dal settore 14.
 
-SN mostra nome (10), tipo, inizio, lunghezza, riga di avvio automatico. F4 modifica tipo e parametri, F9 — nome e tipo. Un programma P diventa un B di TR-DOS con l'avvio automatico conservato, il resto — Code. Lettura, scrittura, creazione (l'etichetta è il nome dell'immagine). Un disco troncato a una dimensione inferiore alla propria disposizione si apre solo in lettura.
+SN mostra nome (10), tipo, inizio, lunghezza, riga di avvio automatico. F4 modifica tipo e parametri, F9 — nome e tipo. Lettura, scrittura, creazione (l'etichetta è il nome dell'immagine). Un disco troncato a una dimensione inferiore alla propria disposizione si apre solo in lettura.
 
 ---
 
@@ -273,7 +273,6 @@ Dischi Opus Discovery (Opus Supplies, 1984), anche `.opu`.
 
 SN mostra nome, tipo (P N C B, D — dati senza intestazione), inizio, lunghezza, riga di avvio automatico. Ctrl+L — i settori del file. La copia verso l'esterno è come per i file di nastro, i dati senza intestazione — come byte grezzi (`name.$d!`).
 - Scrittura, come nella ROM di Opus: un nuovo file va all'inizio del più grande intervallo libero; se non ci sta — «disco pieno». L'eliminazione (F8) rimuove la voce e compatta la directory. F6 rinomina, F4 modifica tipo e parametri, Alt+L — l'etichetta, F7 compatta i file senza spazi vuoti. I nomi sul disco non si ripetono.
-- Un file di TR-DOS o di nastro riceve un'intestazione di 7 byte: un programma — la riga di avvio automatico (`#8000` se non c'è) e la lunghezza senza variabili, codice — l'indirizzo, un array — il nome.
 - Un disco che dopo i file ha nella directory dati spazzatura si apre solo in lettura.
 - Se il primo settore della directory (la voce del disco e fino a 15 file) è sovrascritto da una copia del settore di avvio (Scene+ 056), il disco si apre solo in lettura: la directory viene letta dal secondo settore, l'etichetta è presa dal marcatore di fine e la perdita è segnalata nel riepilogo.
 - I file senza intestazione (testo Tasword, PRINT#, impostazioni, listati BASIC) hanno tipo D — non è un errore: nei campioni non esiste un'altra variante di intestazione.
@@ -294,7 +293,6 @@ Dischi Kempston Disk Interface (noti anche come Sandy DISCO / FDD; il DOS si chi
 
 SN mostra nome, tipo (P N C B), inizio, lunghezza, riga di avvio automatico. Ctrl+L — l'etichetta, i blocchi liberi, i blocchi del file. La copia verso l'esterno e verso altre immagini — come file di nastro (programma con riga di avvio automatico, codice con indirizzo). F5 su un `.kdi` estrae i suoi file in un'altra immagine. L'immagine è riconosciuta dal contenuto anche in `.dsk`; un Extended DSK con altro contenuto si apre come prima.
 - La scrittura e la creazione sono fatte secondo queste regole, **ma non verificate su un vero KDOS né negli emulatori** — qui non c'è modo di verificarlo. Un nuovo file va nel primo tratto libero della mappa che lo contiene (non ci sta — «disco pieno»; un file è al massimo di 65535 byte, cioè 64 blocchi), la voce — nella prima posizione della directory con byte zero nella tabella, lì viene scritto anche l'hash del nome (tutte le 144 occupate — «directory piena»); i nomi non si ripetono. L'eliminazione (F8), come in K-DOS, libera i blocchi, riempie la voce con `A5` e azzera il suo byte nella tabella; le altre voci non si spostano. F6 rinomina (l'hash viene ricalcolato), F4 modifica tipo e parametri, Alt+L — l'etichetta, F7 compatta i file (nell'ordine dei blocchi, la directory non cambia).
-- Un file TR-DOS o di nastro riceve una voce: programma — la riga di avvio automatico (`#8000` se non c'è) e la lunghezza senza variabili, codice — l'indirizzo, array — il nome dell'array nel parametro 1.
 - Creazione (F2): disco 80 × 2, Extended DSK con creatore `SN`; le intestazioni di traccia e il record del disco coincidono con i campioni vuoti (etichetta — il nome del file, nella mappa sono occupati i blocchi 200…204, tutto il resto `A5`).
 
 ---

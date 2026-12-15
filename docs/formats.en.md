@@ -173,7 +173,7 @@ Didaktik 80/40 disks with the MDOS system.
 - Raw dump: sectors of 512 bytes, 9 per track, 2 sides, sides alternate. D40 is 360 KB, D80 is 720 KB.
 - Boot sector: format, label, `SDOS`. Then a 12-bit FAT (one entry per logical sector), a directory of 128 entries, data from sector 14.
 
-SN shows name (10), type, start, length, autostart line. F4 changes the type and parameters, F9 — the name and type. A P program becomes a TR-DOS B with the autostart preserved, everything else — Code. Read, write, create (the label is the image name). A disk truncated shorter than its layout opens read-only.
+SN shows name (10), type, start, length, autostart line. F4 changes the type and parameters, F9 — the name and type. Read, write, create (the label is the image name). A disk truncated shorter than its layout opens read-only.
 
 ---
 
@@ -273,7 +273,6 @@ Opus Discovery disks (Opus Supplies, 1984), also `.opu`.
 
 SN shows name, type (P N C B, D — data without a header), start, length, autostart line. Ctrl+L — the file's sectors. Copying out is as for tape files, data without a header — as raw bytes (`name.$d!`).
 - Write, as in the Opus ROM: a new file goes to the start of the largest free gap; if it does not fit — "disk full". Delete (F8) removes the entry and compacts the directory. F6 renames, F4 changes type and parameters, Alt+L — the label, F7 moves files together with no gaps. Names on the disk are not repeated.
-- A TR-DOS or tape file gets a 7-byte header: a program — the autostart line (`#8000` if there is none) and the length without variables, code — the address, an array — the name.
 - A disk that has garbage in the directory after the files opens read-only.
 - If the first directory sector (the disk entry and up to 15 files) is overwritten by a copy of the boot sector (Scene+ 056), the disk opens read-only: the directory is read from the second sector, the label is taken from the end marker, and the loss is mentioned in the summary.
 - Files without a header (Tasword text, PRINT#, settings, BASIC listings) have type D — this is not an error: there is no other header variant in the samples.
@@ -294,7 +293,6 @@ Kempston Disk Interface disks (also known as Sandy DISCO / FDD; the DOS is calle
 
 SN shows name, type (P N C B), start, length, autostart line. Ctrl+L — the label, free blocks, file blocks. Copying out and to other images — as tape files (a program with an autostart line, code with an address). F5 on a `.kdi` unpacks its files to another image. The image is recognized by content in `.dsk` too; an Extended DSK with other content opens as before.
 - Write and create are made by these rules, **but not verified on real KDOS or in emulators** — there is nothing here to check it with. A new file goes to the first free run of the map that holds it (does not fit — "disk full"; a file is at most 65535 bytes, that is 64 blocks), the entry — to the first directory position with a zero byte in the table, the name hash is written there too (all 144 taken — "directory full"); names are not repeated. Delete (F8), as in K-DOS, frees the blocks, fills the entry with `A5` and zeroes its byte in the table; other entries do not move. F6 renames (the hash is recomputed), F4 changes type and parameters, Alt+L — the label, F7 moves files together (in block order, the directory is unchanged).
-- A TR-DOS or tape file gets an entry: a program — the autostart line (`#8000` if there is none) and the length without variables, code — the address, an array — the array name in parameter 1.
 - Create (F2): 80 × 2 disk, Extended DSK with creator `SN`; track headers and the disk record match the empty samples (label — the file name, blocks 200…204 are used in the map, everything else `A5`).
 
 ---

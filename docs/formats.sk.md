@@ -173,7 +173,7 @@ Disky Didaktik 80/40 so systémom MDOS.
 - Surový výpis: sektory po 512 bajtov, 9 na stope, 2 strany, strany sa striedajú. D40 — 360 KB, D80 — 720 KB.
 - Zavádzací sektor: formát, menovka, `SDOS`. Potom 12-bitová FAT (jeden záznam na logický sektor), adresár na 128 záznamov, dáta od sektora 14.
 
-SN zobrazuje názov (10), typ, štart, dĺžku, riadok automatického spustenia. F4 mení typ a parametre, F9 — názov a typ. Program P sa stane TR-DOS B so zachovaním automatického spustenia, ostatné — Code. Čítanie, zápis, vytvorenie (menovka — názov obrazu). Disk skrátený pod svoje rozloženie sa otvorí len na čítanie.
+SN zobrazuje názov (10), typ, štart, dĺžku, riadok automatického spustenia. F4 mení typ a parametre, F9 — názov a typ. Čítanie, zápis, vytvorenie (menovka — názov obrazu). Disk skrátený pod svoje rozloženie sa otvorí len na čítanie.
 
 ---
 
@@ -273,7 +273,6 @@ Disky Opus Discovery (Opus Supplies, 1984), aj `.opu`.
 
 SN zobrazuje názov, typ (P N C B, D — dáta bez hlavičky), štart, dĺžku, riadok automatického spustenia. Ctrl+L — sektory súboru. Kopírovanie von — ako súbory pásky, dáta bez hlavičky — surovými bajtmi (`name.$d!`).
 - Zápis, ako v ROM Opus: nový súbor sa uloží na začiatok najväčšej voľnej medzery; ak sa nezmestí — „disk je plný“. Mazanie (F8) odstráni záznam a zhutní adresár. F6 premenúva, F4 mení typ a parametre, Alt+L — menovku, F7 posunie súbory k sebe. Názvy na disku sa neopakujú.
-- Súbor TR-DOS alebo pásky dostane 7-bajtovú hlavičku: program — riadok automatického spustenia (`#8000`, ak nie je) a dĺžku bez premenných, kód — adresu, pole — názov.
 - Disk, ktorý má v adresári za súbormi odpad, sa otvorí len na čítanie.
 - Ak je prvý sektor adresára (záznam disku a až 15 súborov) prepísaný kópiou zavádzacieho sektora (Scene+ 056), disk sa otvorí len na čítanie: adresár sa číta od druhého sektora, menovka sa berie zo značky konca, o strate sa hovorí v súhrne.
 - Súbory bez hlavičky (text Tasword, PRINT#, nastavenia, výpisy BASICu) majú typ D — to nie je chyba: iný variant hlavičky sa vo vzorkách nenašiel.
@@ -294,7 +293,6 @@ Disky Kempston Disk Interface (tiež Sandy DISCO / FDD; DOS sa volá KDOS; disky
 
 SN zobrazuje názov, typ (P N C B), štart, dĺžku, riadok automatického spustenia. Ctrl+L — menovka, voľné bloky, bloky súboru. Kopírovanie von a do iných obrazov — ako súbory pásky (program s riadkom automatického spustenia, kód s adresou). F5 na `.kdi` rozloží jeho súbory do iného obrazu. Obraz sa rozpozná podľa obsahu aj v `.dsk`; Extended DSK s iným obsahom sa otvorí ako predtým.
 - Zápis a vytvorenie sú urobené podľa týchto pravidiel, **ale neoverené na skutočnom KDOS ani v emulátoroch** — nie je čím to tu overiť. Nový súbor sa uloží do prvého voľného úseku mapy, ktorý ho pojme (nezmestí sa — „disk je plný“; súbor nie dlhší ako 65535 bajtov, teda 64 blokov), záznam — na prvú pozíciu adresára s nulovým bajtom v tabuľke, tam sa zapíše aj haš názvu (všetkých 144 obsadených — „adresár je plný“); názvy sa neopakujú. Mazanie (F8), ako v K-DOS, uvoľní bloky, zaleje záznam `A5` a vynuluje jeho bajt v tabuľke; ostatné záznamy sa neposúvajú. F6 premenúva (haš sa prepočíta), F4 mení typ a parametre, Alt+L — menovku, F7 posunie súbory k sebe (v poradí blokov, adresár sa nemení).
-- Súbor TR-DOS alebo pásky dostane záznam: program — riadok automatického spustenia (`#8000`, ak nie je) a dĺžku bez premenných, kód — adresu, pole — názov poľa v parametri 1.
 - Vytvorenie (F2): disk 80 × 2, Extended DSK s tvorcom `SN`; hlavičky stôp a záznam disku sedia s prázdnymi vzorkami (menovka — názov súboru, v mape sú obsadené bloky 200…204, všetko ostatné `A5`).
 
 ---

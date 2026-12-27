@@ -2127,6 +2127,16 @@ impl ZxArt {
     }
 }
 
+/// What [`Target::write`] did with a program.
+enum Written {
+    /// A file at least was written.
+    Copied,
+    /// Nothing was missing but what the site does not give.
+    There,
+    /// The site gives none of its files.
+    Nothing,
+}
+
 /// Where a copy of folders writes: a PC folder, or a folder of an SD image.
 enum Target {
     Pc(PathBuf),
@@ -2165,19 +2175,10 @@ impl Target {
     /// the PC): the program was copied before and is skipped.
     fn has(&self, plan: &[Planned]) -> bool {
         match self {
-            Target::Pc(dir) => plan.iter().all(|p| {
-                let mut f = dir.clone();
-                f.extend(&p.dest);
-                // A folder: one the site lists as a file (made as a folder).
-                whole_at(&f, p.size) || f.is_dir()
-            }),
-            Target::Sd { img, dir } => match zxsn_core::sd::SdWriter::open(img, None) {
+            Target::Pc(_) => plan.iter().all(|p| self.has_file(p, None)),
+            Target::Sd { img, .. } => match zxsn_core::sd::SdWriter::open(img, None) {
                 Ok(w) => {
-                    let all = plan.iter().all(|p| match w.exists(&format!("{dir}{}", p.dest.join("/"))) {
-                        Some(false) => true,
-                        Some(true) => true,
-                        None => false,
-                    });
+                    let all = plan.iter().all(|p| self.has_file(p, Some(&w)));
                     let _ = w.close();
                     all
                 }
@@ -2186,18 +2187,33 @@ impl Target {
         }
     }
 
-    /// Writes the files of `plan` (an existing file is written over: a copy cut
-    /// short goes on); Esc stops between files. A release whose file the site
-    /// does not give (404: Frogbert v11) is left out; true if anything was written.
+    /// True if file `p` is there already (see [`has`](Self::has)); `sd`: the open image.
+    fn has_file(&self, p: &Planned, sd: Option<&zxsn_core::sd::SdWriter>) -> bool {
+        match self {
+            Target::Pc(dir) => {
+                let mut f = dir.clone();
+                f.extend(&p.dest);
+                // A folder: one the site lists as a file (made as a folder).
+                whole_at(&f, p.size) || f.is_dir()
+            }
+            Target::Sd { dir, .. } => sd.is_some_and(|w| w.exists(&format!("{dir}{}", p.dest.join("/"))).is_some()),
+        }
+    }
+
+    /// Writes the files of `plan` that are not there whole (one cut short is
+    /// written over); Esc stops between files. A release whose file the site does
+    /// not give (404: Frogbert v11) is left out: it is never there, so the program
+    /// counts as there already when nothing else was missing.
     /// `top`: the folders of `plan`'s paths that the window shows (the program's);
     /// the rest names the file.
-    fn write(&self, app: &mut App, plan: &[Planned], top: usize, pg: &ProgressCtx) -> Result<bool, String> {
+    fn write(&self, app: &mut App, plan: &[Planned], top: usize, pg: &ProgressCtx) -> Result<Written, String> {
         let mut sd = match self {
             Target::Sd { img, .. } => Some(zxsn_core::sd::SdWriter::open(img, None).map_err(|e| format!("Cannot write the SD image: {e}"))?),
             Target::Pc(_) => None,
         };
         let mut gone = BTreeSet::new();
         let mut wrote = false;
+        let mut there = false;
         let r = (|| {
             for p in plan {
                 if pg.cancelled() {
@@ -2207,6 +2223,10 @@ impl Target {
                     continue;
                 }
                 pg.set_item(&p.dest[top.min(p.dest.len())..].join("/"));
+                if self.has_file(p, sd.as_ref()) {
+                    there = true;
+                    continue;
+                }
                 let r = app.zxart.release(p.release)?.clone();
                 let data = match app.zxart.file_bytes(&r, &p.path, true, pg) {
                     Ok(d) => d.ok_or(NO_FILE)?,
@@ -2245,6 +2265,12 @@ impl Target {
                         if let Some(d) = f.parent() {
                             fs::create_dir_all(d).map_err(|e| format!("Cannot make {}: {e}", d.display()))?;
                         }
+                        // Under a name or of a size the site gives wrong (cut short,
+                        // damaged in the archive): the same file, left alone.
+                        if fs::metadata(&f).is_ok_and(|m| m.len() == data.len() as u64) && fs::read(&f).is_ok_and(|d| d == data) {
+                            there = true;
+                            continue;
+                        }
                         write_whole(&f, &data)?;
                     }
                     (Target::Sd { dir, .. }, Some(w)) => {
@@ -2272,7 +2298,13 @@ impl Target {
         } else {
             r?;
         }
-        Ok(wrote)
+        Ok(if wrote {
+            Written::Copied
+        } else if there {
+            Written::There
+        } else {
+            Written::Nothing
+        })
     }
 }
 
@@ -2477,11 +2509,15 @@ fn walk_copy(app: &mut App, target: &Target, todo: &mut Vec<(NodeKind, Vec<Strin
                     done.sold += 1;
                 } else if target.has(&plan) {
                     done.there += 1;
-                } else if target.write(app, &plan, dest.len(), pg)? {
-                    done.copied += 1;
                 } else {
-                    target.mkdir(&dest)?;
-                    done.sold += 1;
+                    match target.write(app, &plan, dest.len(), pg)? {
+                        Written::Copied => done.copied += 1,
+                        Written::There => done.there += 1,
+                        Written::Nothing => {
+                            target.mkdir(&dest)?;
+                            done.sold += 1;
+                        }
+                    }
                 }
                 Ok(())
             }));

@@ -1481,6 +1481,49 @@ fn a_folder_listed_as_a_file_is_made_and_a_failure_does_not_stop_the_copy() {
     assert!(e.starts_with("Copied 0 programs, 1 there already, 1 not offered"), "{e}");
 }
 
+/// A program with a release the site lists but does not give (404), or a file whose
+/// listed size is not its own, is copied once: F5 again finds it there and leaves
+/// its files alone.
+#[test]
+fn a_program_with_a_release_not_given_is_not_copied_again() {
+    let t = tap("twin", &[7; 5]);
+    for listed in [t.len(), t.len() + 1] {
+        let mut s = copy_site();
+        let url = |id: u64| format!("https://zxart.ee/releasefile/id:{id}/r.zip");
+        let rel = |id: u64| {
+            format!(
+                r#"{{"id":{id},"title":"R","file":"{}","fileName":"r{id}.zip","prodId":130,"releaseStructure":[{{"fileName":"r{id}.zip","type":"zip","size":10,
+                  "items":[{{"fileName":"twin.tap","type":"file","size":{listed}}}]}}]}}"#,
+                url(id)
+            )
+        };
+        s.page(releases_url(130, 0, 50), &format!(r#"{{"totalAmount":2,"responseData":{{"zxRelease":[{},{}]}}}}"#, rel(1300), rel(1301)));
+        s.pages.insert(url(1300), common::zip_stored(&[("twin.tap", &t)]));
+        s.pages.remove(&url(1301));
+        let Setup { _dirs, mut app, out, .. } = setup_with(s);
+        to_root(&mut app);
+        open(&mut app, "SAM Coup\u{e9}");
+        open(&mut app, "Demo");
+        go(&mut app, "T");
+        ask_copy(&mut app);
+        assert_eq!(app.handle(Action::Enter).unwrap_err(), "Done: copied 1 programs");
+        let got = walk_files(&out);
+        assert_eq!(got.len(), 1, "{got:?}");
+        let old = std::time::SystemTime::UNIX_EPOCH + std::time::Duration::from_secs(1_000_000_000);
+        fs::File::options().write(true).open(&got[0]).unwrap().set_modified(old).unwrap();
+        app.mode = Mode::Normal;
+        ask_copy(&mut app);
+        assert_eq!(app.handle(Action::Enter).unwrap_err(), "Done: copied 0 programs, 1 there already");
+        assert_eq!(fs::metadata(&got[0]).unwrap().modified().unwrap(), old, "not written again");
+        // Cut short: written again.
+        fs::write(&got[0], b"cut").unwrap();
+        app.mode = Mode::Normal;
+        ask_copy(&mut app);
+        assert_eq!(app.handle(Action::Enter).unwrap_err(), "Done: copied 1 programs");
+        assert_eq!(fs::read(&got[0]).unwrap(), t);
+    }
+}
+
 #[test]
 fn file_addresses_with_spaces_and_letters_are_encoded() {
     use zxsn::zxart::net::safe_url;

@@ -15,6 +15,7 @@
   - [TAP](#tap)
   - [TZX](#tzx)
   - [PZX](#pzx)
+  - [CSW](#csw)
 - [Dyski innych systemów](#dyski-innych-systemów)
   - [DSK](#dsk)
   - [D80, D40](#d80-d40)
@@ -664,6 +665,43 @@ Taśma Perfect ZX Tape: bloki w istocie opisują impulsy. Plik zaczyna się od b
 | `PULS` | pilot: licznik `0x8000 \| n`, 2168, 667, 735; `n` = 8063 dla nagłówka (flaga < 128) i 3223 dla danych |
 | `DATA` | liczba bitów = `długość × 8` (bit 31 = 1), tail = 945, p0 = p1 = 2, zera `855, 855`, jedynki `1710, 1710`, dane bloku TAP |
 | `PAUS` | 3 500 000 taktów (1 sekunda) |
+
+## CSW
+
+| Zastosowanie | |
+|---|---|
+| Komputery | ZX Spectrum i inne komputery z taśmą |
+| Autor formatu | Ramsoft, wersje 1.01 i 2.0 |
+| Cecha szczególna | Tylko długości impulsów, bez podziału na bloki |
+
+Prostokątny sygnał taśmy: długości impulsów w próbkach. Sygnatura `Compressed Square Wave` + `0x1A`; wersja jest w bajtach `+0x17` (major) i `+0x18` (minor).
+
+**Wersja 1**
+
+| Przesunięcie | Rozmiar | Pole | Opis |
+|---|---|---|---|
+| +0x19 | 2 | częstotliwość | Próbek na sekundę. |
+| +0x1B | 1 | kompresja | 1 — RLE. |
+| +0x1C | 1 | flagi | Bit 0 — poziom początkowy. |
+| +0x1D | 3 | rezerwa | Zera. |
+| +0x20 | … | dane | RLE |
+
+**Wersja 2**
+
+| Przesunięcie | Rozmiar | Pole | Opis |
+|---|---|---|---|
+| +0x19 | 4 | częstotliwość | Próbek na sekundę. |
+| +0x1D | 4 | impulsy | Liczba impulsów. |
+| +0x21 | 1 | kompresja | 1 — RLE, 2 — Z-RLE (RLE spakowane zlib). |
+| +0x22 | 1 | flagi | Bit 0 — poziom początkowy. |
+| +0x23 | 1 | rozszerzenie `H` | Długość rozszerzenia nagłówka. |
+| +0x24 | 16 | program | Nazwa programu, ASCII. |
+| +0x34 | `H` | rozszerzenie | Pomijane. |
+| +0x34 + `H` | … | dane | RLE / Z-RLE |
+
+**RLE.** Bajt to długość impulsu w próbkach. Bajt 0: długość nie zmieściła się w bajcie, jest w następnych czterech bajtach (`u32`).
+
+**Szukanie bloków ROM.** Długość w taktach = próbki × 3 500 000 / częstotliwość. Impulsy bierze się parami i porównuje z pilotem tego samego bloku: pilot 2168 (co najmniej 256 impulsów, prędkość 80–125 %), synchronizacja 667 + 735, bit 0: 855 + 855, bit 1: 1710 + 1710.
 
 ---
 

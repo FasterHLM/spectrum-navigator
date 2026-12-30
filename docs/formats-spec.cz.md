@@ -15,6 +15,7 @@
   - [TAP](#tap)
   - [TZX](#tzx)
   - [PZX](#pzx)
+  - [CSW](#csw)
 - [Disky jiných systémů](#disky-jiných-systémů)
   - [DSK](#dsk)
   - [D80, D40](#d80-d40)
@@ -664,6 +665,43 @@ Páska Perfect ZX Tape: bloky v podstatě popisují impulzy. Soubor začíná bl
 | `PULS` | pilot: čítač `0x8000 \| n`, 2168, 667, 735; `n` = 8063 pro hlavičku (příznak < 128) a 3223 pro data |
 | `DATA` | počet bitů = `délka × 8` (bit 31 = 1), tail = 945, p0 = p1 = 2, nuly `855, 855`, jedničky `1710, 1710`, data bloku TAP |
 | `PAUS` | 3 500 000 taktů (1 sekunda) |
+
+## CSW
+
+| Kde se používá | |
+|---|---|
+| Počítače | ZX Spectrum a další počítače s páskou |
+| Autor formátu | Ramsoft, verze 1.01 a 2.0 |
+| Zvláštnost | Jen délky impulzů, bez dělení na bloky |
+
+Obdélníkový signál pásky: délky impulzů ve vzorcích. Signatura `Compressed Square Wave` + `0x1A`; verze je v bajtech `+0x17` (major) a `+0x18` (minor).
+
+**Verze 1**
+
+| Posun | Velikost | Pole | Popis |
+|---|---|---|---|
+| +0x19 | 2 | frekvence | Vzorků za sekundu. |
+| +0x1B | 1 | komprese | 1 — RLE. |
+| +0x1C | 1 | příznaky | Bit 0 — počáteční úroveň. |
+| +0x1D | 3 | rezerva | Nuly. |
+| +0x20 | … | data | RLE |
+
+**Verze 2**
+
+| Posun | Velikost | Pole | Popis |
+|---|---|---|---|
+| +0x19 | 4 | frekvence | Vzorků za sekundu. |
+| +0x1D | 4 | impulzy | Počet impulzů. |
+| +0x21 | 1 | komprese | 1 — RLE, 2 — Z-RLE (RLE sbalené pomocí zlib). |
+| +0x22 | 1 | příznaky | Bit 0 — počáteční úroveň. |
+| +0x23 | 1 | rozšíření `H` | Délka rozšíření hlavičky. |
+| +0x24 | 16 | program | Název programu, ASCII. |
+| +0x34 | `H` | rozšíření | Přeskočí se. |
+| +0x34 + `H` | … | data | RLE / Z-RLE |
+
+**RLE.** Bajt je délka impulzu ve vzorcích. Bajt 0: délka se nevešla do bajtu, je v následujících čtyřech bajtech (`u32`).
+
+**Hledání bloků ROM.** Délka v taktech = vzorky × 3 500 000 / frekvence. Impulzy se berou po dvojicích a porovnávají s pilotem téhož bloku: pilot 2168 (alespoň 256 impulzů, rychlost 80–125 %), synchronizace 667 + 735, bit 0: 855 + 855, bit 1: 1710 + 1710.
 
 ---
 

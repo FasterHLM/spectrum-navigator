@@ -24,6 +24,7 @@ Bajtová stavba každého formátu (hlavičky, adresáre, kontrolné súčty) je
 | [TAP](#tap) | páska | ✅ | ✅ | ✅ |
 | [TZX](#tzx) | páska | ✅ | ✅ | ✅ |
 | [PZX](#pzx) | páska (Perfect ZX Tape) | ✅ | ✅ | ✅ |
+| [CSW](#csw) | páska (Compressed Square Wave) | ✅ | — | — |
 | [MDR](#mdr) | ZX Microdrive | ✅ | ✅ | ✅ |
 | [DSK](#dsk) | +3DOS, CPC | ✅ | ✅ | ✅ |
 | [D80, D40](#d80-d40) | Didaktik MDOS | ✅ | ✅ | ✅ |
@@ -139,6 +140,16 @@ Páska Perfect ZX Tape (Patrik Rak, verzia 1.0): bloky zo štyroch písmen znač
 - Súbor PZX z PC sa kopíruje do PZX blok po bloku; súbory TAP a iných obrazov — ako súbory: hlavička a dáta s pilotom 8063 a 3223 impulzov, koncovkou 945 taktov a pauzou jednu sekundu.
 
 Čítanie, zápis, vytvorenie prázdnej pásky (F2).
+
+### CSW
+
+Páska zaznamenaná ako dĺžky impulzov (Compressed Square Wave, Ramsoft, verzie 1 a 2; kompresia RLE a Z-RLE).
+- SN nájde v impulzoch bloky uložené z ROM a zobrazí ich ako riadky, rovnako ako v TZX: hlavička s názvom, typom, začiatkom a dĺžkou, potom dáta. Rýchlosť magnetofónu sa môže líšiť od bežnej. F3 a F5 fungujú ako v TAP.
+- Zvyšok signálu (turbo zavádzače, ochrany, poškodené miesta) je riadok `CSW`. Kopíruje sa len do TZX, ako blok `#18` s rovnakými impulzmi, na PC ako TZX s jedným blokom.
+- Ticho medzi blokmi sa ako riadok nezobrazuje: stane sa pauzou predchádzajúceho bloku.
+- Súbor CSW z PC sa kopíruje do TZX blok po bloku, do iných obrazov ako súbory.
+
+Len na čítanie.
 
 ---
 

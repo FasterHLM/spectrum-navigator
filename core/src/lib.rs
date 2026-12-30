@@ -22,6 +22,7 @@ pub mod nex;
 pub mod opus;
 pub mod pcname;
 pub mod plus3;
+pub mod csw;
 pub mod pzx;
 pub mod qdos;
 pub mod sambasic;

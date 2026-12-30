@@ -250,7 +250,7 @@ fn pc_to_dsk() {
 
 #[test]
 fn tzx_raw_only_to_tzx() {
-    let mut tzx = Image::from_bytes(Tzx { major: 1, minor: 20, blocks: vec![turbo(), jump()] }.to_bytes(), "tzx").unwrap();
+    let mut tzx = Image::from_bytes(Tzx { blocks: vec![turbo(), jump()], ..Tzx::new() }.to_bytes(), "tzx").unwrap();
     let t = tzx.load_transfer(0, &cfg()).unwrap();
     assert!(matches!(&t, Transfer::Raw(b) if *b == turbo()));
     assert_eq!(t.display_name(), "Turbo");
@@ -350,7 +350,7 @@ fn tzx_oversized_standard_block_is_raw() {
     body.extend_from_slice(&(raw.len() as u16).to_le_bytes());
     body.extend(raw);
     let big = TzxBlock { id: 0x10, body };
-    let tzx = Image::from_bytes(Tzx { major: 1, minor: 20, blocks: vec![big.clone()] }.to_bytes(), "tzx").unwrap();
+    let tzx = Image::from_bytes(Tzx { blocks: vec![big.clone()], ..Tzx::new() }.to_bytes(), "tzx").unwrap();
     let t = tzx.load_transfer(0, &cfg()).unwrap();
     assert_eq!(t, Transfer::Raw(big.clone()));
     let mut other = Image::from_bytes(Tzx::new().to_bytes(), "tzx").unwrap();
@@ -396,9 +396,9 @@ fn tzx_to_tzx_is_byte_exact() {
     let data = std_block(1234, &TapBlock::new(0xFF, vec![1, 2, 3, 4]));
     let lone_hdr = std_block(55, &hdr_block(0, b"lone", 10, 10, 10));
     let blocks = vec![hdr.clone(), data.clone(), turbo(), jump(), lone_hdr.clone()];
-    let src = Image::from_bytes(Tzx { major: 1, minor: 20, blocks }.to_bytes(), "tzx").unwrap();
+    let src = Image::from_bytes(Tzx { blocks, ..Tzx::new() }.to_bytes(), "tzx").unwrap();
     let text = TzxBlock { id: 0x30, body: vec![2, b'h', b'i'] };
-    let mut dst = Image::from_bytes(Tzx { major: 1, minor: 13, blocks: vec![text.clone()] }.to_bytes(), "tzx").unwrap();
+    let mut dst = Image::from_bytes(Tzx { major: 1, minor: 13, blocks: vec![text.clone()], csw: None }.to_bytes(), "tzx").unwrap();
     copy_to(&src, &[0, 1, 2, 3, 4], &mut dst);
     // The jump is skipped; the rest arrive exactly as they were.
     let again = Image::from_bytes(dst.to_bytes(), "tzx").unwrap();

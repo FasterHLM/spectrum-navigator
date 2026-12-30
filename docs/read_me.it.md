@@ -263,7 +263,7 @@ settembre 2023 su archive.org), in sola lettura.
 
 ## Formati (in breve)
 
-- TR-DOS: TRD, SCL, FDI, FDD, file Hobeta; UDI e TD0 (sola lettura); nastri TAP, TZX e PZX; cartucce ZX Microdrive MDR (F2 ne crea una vuota);
+- TR-DOS: TRD, SCL, FDI, FDD, file Hobeta; UDI e TD0 (sola lettura); nastri TAP, TZX e PZX, CSW (sola lettura); cartucce ZX Microdrive MDR (F2 ne crea una vuota);
 - +3DOS DSK, Didaktik D80/D40, MB-02 MBD/MBH (F2 crea anche un disco rigido MBH), +D/DISCiPLE MGT, Opus Discovery OPD (F2 crea), Kempston Disk Interface KDI (F2 crea), dischi SAM Coupé;
 - Sinclair QL: dischetti IMG, cartucce MDV, dischi rigidi QXL.WIN (con cartelle; F2 ne crea uno vuoto);
 - dischi IS-DOS (FDI, IMG, UDI, TD0), ZX Next NEX, TS-Config SPG, snapshot Z80/SLT/SNA/SNX/SP/SZX, cartucce IF2 ROM e Timex DCK (sola lettura);

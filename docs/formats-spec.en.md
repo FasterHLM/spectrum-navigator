@@ -15,6 +15,7 @@
   - [TAP](#tap)
   - [TZX](#tzx)
   - [PZX](#pzx)
+  - [CSW](#csw)
 - [Disks of other systems](#disks-of-other-systems)
   - [DSK](#dsk)
   - [D80, D40](#d80-d40)
@@ -664,6 +665,43 @@ A Perfect ZX Tape: the blocks essentially describe pulses. The file starts with 
 | `PULS` | pilot: count `0x8000 \| n`, 2168, 667, 735; `n` = 8063 for a header (flag < 128) and 3223 for data |
 | `DATA` | bit count = `length × 8` (bit 31 = 1), tail = 945, p0 = p1 = 2, zeros `855, 855`, ones `1710, 1710`, the TAP block data |
 | `PAUS` | 3 500 000 T-states (1 second) |
+
+## CSW
+
+| Where used | |
+|---|---|
+| Computers | ZX Spectrum and other computers with tape |
+| Format author | Ramsoft, versions 1.01 and 2.0 |
+| Feature | Only pulse lengths, not divided into blocks |
+
+The square wave of a tape: pulse lengths in samples. Signature `Compressed Square Wave` + `0x1A`; the version is in bytes `+0x17` (major) and `+0x18` (minor).
+
+**Version 1**
+
+| Offset | Size | Field | Description |
+|---|---|---|---|
+| +0x19 | 2 | rate | Samples per second. |
+| +0x1B | 1 | compression | 1 — RLE. |
+| +0x1C | 1 | flags | Bit 0 — the initial level. |
+| +0x1D | 3 | reserved | Zeros. |
+| +0x20 | … | data | RLE |
+
+**Version 2**
+
+| Offset | Size | Field | Description |
+|---|---|---|---|
+| +0x19 | 4 | rate | Samples per second. |
+| +0x1D | 4 | pulses | Number of pulses. |
+| +0x21 | 1 | compression | 1 — RLE, 2 — Z-RLE (RLE packed with zlib). |
+| +0x22 | 1 | flags | Bit 0 — the initial level. |
+| +0x23 | 1 | extension `H` | Length of the header extension. |
+| +0x24 | 16 | program | Name of the program, ASCII. |
+| +0x34 | `H` | extension | Skipped. |
+| +0x34 + `H` | … | data | RLE / Z-RLE |
+
+**RLE.** A byte is the length of a pulse in samples. Byte 0: the length did not fit in a byte, it is in the next four bytes (`u32`).
+
+**Finding the ROM blocks.** Length in T = samples × 3,500,000 / rate. Pulses are taken in pairs and compared with the pilot of the same block: pilot 2168 (at least 256 pulses, speed 80–125 %), sync 667 + 735, bit 0 is 855 + 855, bit 1 is 1710 + 1710.
 
 ---
 

@@ -24,6 +24,7 @@ La struttura byte per byte di ogni formato (intestazioni, directory, checksum) �
 | [TAP](#tap) | nastro | ✅ | ✅ | ✅ |
 | [TZX](#tzx) | nastro | ✅ | ✅ | ✅ |
 | [PZX](#pzx) | nastro (Perfect ZX Tape) | ✅ | ✅ | ✅ |
+| [CSW](#csw) | nastro (Compressed Square Wave) | ✅ | — | — |
 | [MDR](#mdr) | ZX Microdrive | ✅ | ✅ | ✅ |
 | [DSK](#dsk) | +3DOS, CPC | ✅ | ✅ | ✅ |
 | [D80, D40](#d80-d40) | Didaktik MDOS | ✅ | ✅ | ✅ |
@@ -139,6 +140,16 @@ Il nastro Perfect ZX Tape (Patrik Rak, versione 1.0): blocchi con un tag di quat
 - Un file PZX dal PC è copiato in un PZX blocco per blocco; i file di TAP e di altre immagini entrano come file: un'intestazione e un blocco dati con un pilota di 8063 e 3223 impulsi, una coda di 945 T e una pausa di un secondo.
 
 Lettura, scrittura, creazione di un nastro vuoto (F2).
+
+### CSW
+
+Un nastro registrato come lunghezze degli impulsi (Compressed Square Wave, Ramsoft, versioni 1 e 2; compressione RLE e Z-RLE).
+- SN trova negli impulsi i blocchi salvati dalla ROM e li mostra come righe, come in TZX: un'intestazione con nome, tipo, inizio e lunghezza, poi i dati. La velocità del registratore può differire da quella normale. F3 e F5 funzionano come in TAP.
+- Il resto del segnale (caricatori turbo, protezioni, punti danneggiati) è una riga `CSW`. Si copia solo in un TZX, come blocco `#18` con gli stessi impulsi, e sul PC come TZX di un solo blocco.
+- Il silenzio tra i blocchi non è mostrato come riga: diventa la pausa del blocco precedente.
+- Un file CSW del PC si copia in un TZX blocco per blocco, nelle altre immagini come file.
+
+Sola lettura.
 
 ---
 

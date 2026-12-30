@@ -24,6 +24,7 @@ Budowa każdego formatu bajt po bajcie (nagłówki, katalogi, sumy kontrolne) �
 | [TAP](#tap) | taśma | ✅ | ✅ | ✅ |
 | [TZX](#tzx) | taśma | ✅ | ✅ | ✅ |
 | [PZX](#pzx) | taśma (Perfect ZX Tape) | ✅ | ✅ | ✅ |
+| [CSW](#csw) | taśma (Compressed Square Wave) | ✅ | — | — |
 | [MDR](#mdr) | ZX Microdrive | ✅ | ✅ | ✅ |
 | [DSK](#dsk) | +3DOS, CPC | ✅ | ✅ | ✅ |
 | [D80, D40](#d80-d40) | Didaktik MDOS | ✅ | ✅ | ✅ |
@@ -139,6 +140,16 @@ Taśma Perfect ZX Tape (Patrik Rak, wersja 1.0): bloki składające się z czter
 - Plik PZX z PC jest kopiowany do PZX blok po bloku; pliki TAP i innych obrazów — jako pliki: nagłówek i dane z pilotem 8063 i 3223 impulsów, ogonem 945 taktów i pauzą jednosekundową.
 
 Odczyt, zapis, tworzenie pustej taśmy (F2).
+
+### CSW
+
+Taśma zapisana jako długości impulsów (Compressed Square Wave, Ramsoft, wersje 1 i 2; kompresja RLE i Z-RLE).
+- SN znajduje w impulsach bloki zapisane przez ROM i pokazuje je jako wiersze, tak jak w TZX: nagłówek z nazwą, typem, początkiem i długością, potem dane. Prędkość magnetofonu może różnić się od zwykłej. F3 i F5 działają jak w TAP.
+- Reszta sygnału (loadery turbo, zabezpieczenia, miejsca uszkodzone) to wiersz `CSW`. Kopiuje się tylko do TZX, jako blok `#18` z tymi samymi impulsami, na PC jako TZX z jednym blokiem.
+- Cisza między blokami nie jest pokazywana jako wiersz: staje się pauzą poprzedniego bloku.
+- Plik CSW z PC kopiuje się do TZX blok po bloku, do innych obrazów jako pliki.
+
+Tylko odczyt.
 
 ---
 

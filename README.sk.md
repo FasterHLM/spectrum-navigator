@@ -30,6 +30,7 @@ Príručka — [read_me.sk.md](docs/read_me.sk.md) a `F1` v programe; ďalšie j
 | Hobeta | súbor TR-DOS na PC | — | — |
 | UDI, TD0 | TR-DOS, IS-DOS (Unreal Speccy, Teledisk) | — | — |
 | TAP, TZX, PZX | pásky | ✅ | ✅ |
+| CSW | pásky (impulzy) | — | — |
 | MDR | kazety ZX Microdrive | ✅ | ✅ |
 | DSK | +3DOS, Amstrad CPC | ✅ | ✅ |
 | D80, D40 | Didaktik MDOS | ✅ | ✅ |

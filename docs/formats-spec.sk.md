@@ -15,6 +15,7 @@
   - [TAP](#tap)
   - [TZX](#tzx)
   - [PZX](#pzx)
+  - [CSW](#csw)
 - [Disky iných systémov](#disky-iných-systémov)
   - [DSK](#dsk)
   - [D80, D40](#d80-d40)
@@ -664,6 +665,43 @@ Páska Perfect ZX Tape: bloky v podstate opisujú impulzy. Súbor začína bloko
 | `PULS` | pilot: počítadlo `0x8000 \| n`, 2168, 667, 735; `n` = 8063 pre hlavičku (príznak < 128) a 3223 pre dáta |
 | `DATA` | počet bitov = `dĺžka × 8` (bit 31 = 1), tail = 945, p0 = p1 = 2, nuly `855, 855`, jednotky `1710, 1710`, dáta bloku TAP |
 | `PAUS` | 3 500 000 taktov (1 sekunda) |
+
+## CSW
+
+| Kde sa používa | |
+|---|---|
+| Počítače | ZX Spectrum a ďalšie počítače s páskou |
+| Autor formátu | Ramsoft, verzie 1.01 a 2.0 |
+| Osobitosť | Len dĺžky impulzov, bez delenia na bloky |
+
+Obdĺžnikový signál pásky: dĺžky impulzov vo vzorkách. Signatúra `Compressed Square Wave` + `0x1A`; verzia je v bajtoch `+0x17` (major) a `+0x18` (minor).
+
+**Verzia 1**
+
+| Posun | Veľkosť | Pole | Popis |
+|---|---|---|---|
+| +0x19 | 2 | frekvencia | Vzoriek za sekundu. |
+| +0x1B | 1 | kompresia | 1 — RLE. |
+| +0x1C | 1 | príznaky | Bit 0 — počiatočná úroveň. |
+| +0x1D | 3 | rezerva | Nuly. |
+| +0x20 | … | dáta | RLE |
+
+**Verzia 2**
+
+| Posun | Veľkosť | Pole | Popis |
+|---|---|---|---|
+| +0x19 | 4 | frekvencia | Vzoriek za sekundu. |
+| +0x1D | 4 | impulzy | Počet impulzov. |
+| +0x21 | 1 | kompresia | 1 — RLE, 2 — Z-RLE (RLE zbalené pomocou zlib). |
+| +0x22 | 1 | príznaky | Bit 0 — počiatočná úroveň. |
+| +0x23 | 1 | rozšírenie `H` | Dĺžka rozšírenia hlavičky. |
+| +0x24 | 16 | program | Názov programu, ASCII. |
+| +0x34 | `H` | rozšírenie | Preskočí sa. |
+| +0x34 + `H` | … | dáta | RLE / Z-RLE |
+
+**RLE.** Bajt je dĺžka impulzu vo vzorkách. Bajt 0: dĺžka sa nezmestila do bajtu, je v nasledujúcich štyroch bajtoch (`u32`).
+
+**Hľadanie blokov ROM.** Dĺžka v taktoch = vzorky × 3 500 000 / frekvencia. Impulzy sa berú po dvojiciach a porovnávajú s pilotom toho istého bloku: pilot 2168 (aspoň 256 impulzov, rýchlosť 80–125 %), synchronizácia 667 + 735, bit 0: 855 + 855, bit 1: 1710 + 1710.
 
 ---
 

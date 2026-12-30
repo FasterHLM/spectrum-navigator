@@ -542,6 +542,7 @@ pub fn read_only_mark(p: &Panel) -> Option<&'static str> {
         Image::Mgt(m) => m.read_only(),
         Image::Scl(s) => s.read_only(),
         Image::Tap(t) => t.read_only(),
+        Image::Tzx(t) => t.read_only(),
         _ => false,
     };
     ro.then_some("read-only")

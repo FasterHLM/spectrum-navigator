@@ -30,6 +30,7 @@ Guía — [read_me.es.md](docs/read_me.es.md) y `F1` en el programa; otros idiom
 | Hobeta | archivo TR-DOS en el PC | — | — |
 | UDI, TD0 | TR-DOS, IS-DOS (Unreal Speccy, Teledisk) | — | — |
 | TAP, TZX, PZX | cintas | ✅ | ✅ |
+| CSW | cintas (pulsos) | — | — |
 | MDR | cartuchos ZX Microdrive | ✅ | ✅ |
 | DSK | +3DOS, Amstrad CPC | ✅ | ✅ |
 | D80, D40 | Didaktik MDOS | ✅ | ✅ |

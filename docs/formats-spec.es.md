@@ -15,6 +15,7 @@
   - [TAP](#tap)
   - [TZX](#tzx)
   - [PZX](#pzx)
+  - [CSW](#csw)
 - [Discos de otros sistemas](#discos-de-otros-sistemas)
   - [DSK](#dsk)
   - [D80, D40](#d80-d40)
@@ -664,6 +665,43 @@ Cinta Perfect ZX Tape: los bloques describen, en esencia, pulsos. El archivo emp
 | `PULS` | piloto: contador `0x8000 \| n`, 2168, 667, 735; `n` = 8063 para la cabecera (indicador < 128) y 3223 para los datos |
 | `DATA` | número de bits = `longitud × 8` (bit 31 = 1), tail = 945, p0 = p1 = 2, ceros `855, 855`, unos `1710, 1710`, datos del bloque TAP |
 | `PAUS` | 3 500 000 ciclos (1 segundo) |
+
+## CSW
+
+| Dónde se usa | |
+|---|---|
+| Ordenadores | ZX Spectrum y otros ordenadores con cinta |
+| Autor del formato | Ramsoft, versiones 1.01 y 2.0 |
+| Particularidad | Solo longitudes de pulsos, sin división en bloques |
+
+La onda cuadrada de una cinta: longitudes de pulsos en muestras. Firma `Compressed Square Wave` + `0x1A`; la versión está en los bytes `+0x17` (major) y `+0x18` (minor).
+
+**Versión 1**
+
+| Desplazamiento | Tamaño | Campo | Descripción |
+|---|---|---|---|
+| +0x19 | 2 | frecuencia | Muestras por segundo. |
+| +0x1B | 1 | compresión | 1 — RLE. |
+| +0x1C | 1 | indicadores | Bit 0 — nivel inicial. |
+| +0x1D | 3 | reservado | Ceros. |
+| +0x20 | … | datos | RLE |
+
+**Versión 2**
+
+| Desplazamiento | Tamaño | Campo | Descripción |
+|---|---|---|---|
+| +0x19 | 4 | frecuencia | Muestras por segundo. |
+| +0x1D | 4 | pulsos | Número de pulsos. |
+| +0x21 | 1 | compresión | 1 — RLE, 2 — Z-RLE (RLE comprimido con zlib). |
+| +0x22 | 1 | indicadores | Bit 0 — nivel inicial. |
+| +0x23 | 1 | extensión `H` | Longitud de la extensión de la cabecera. |
+| +0x24 | 16 | programa | Nombre del programa, ASCII. |
+| +0x34 | `H` | extensión | Se omite. |
+| +0x34 + `H` | … | datos | RLE / Z-RLE |
+
+**RLE.** Un byte es la longitud de un pulso en muestras. Byte 0: la longitud no cabe en un byte y está en los cuatro bytes siguientes (`u32`).
+
+**Búsqueda de los bloques de la ROM.** Longitud en T = muestras × 3 500 000 / frecuencia. Los pulsos se toman por pares y se comparan con el tono guía del mismo bloque: guía 2168 (al menos 256 pulsos, velocidad 80–125 %), sincronismo 667 + 735, bit 0: 855 + 855, bit 1: 1710 + 1710.
 
 ---
 

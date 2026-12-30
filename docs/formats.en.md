@@ -24,6 +24,7 @@ The byte-level layout of every format (headers, directories, checksums) is in [f
 | [TAP](#tap) | tape | ✅ | ✅ | ✅ |
 | [TZX](#tzx) | tape | ✅ | ✅ | ✅ |
 | [PZX](#pzx) | tape (Perfect ZX Tape) | ✅ | ✅ | ✅ |
+| [CSW](#csw) | tape (Compressed Square Wave) | ✅ | — | — |
 | [MDR](#mdr) | ZX Microdrive | ✅ | ✅ | ✅ |
 | [DSK](#dsk) | +3DOS, CPC | ✅ | ✅ | ✅ |
 | [D80, D40](#d80-d40) | Didaktik MDOS | ✅ | ✅ | ✅ |
@@ -139,6 +140,16 @@ The Perfect ZX Tape (Patrik Rak, version 1.0): blocks of a four-letter tag, a 32
 - A PZX file from the PC is copied into a PZX block by block; files of TAP and other images go in as files: a header and a data block with a pilot of 8063 and 3223 pulses, a tail of 945 T and a one-second pause.
 
 Read, write, create an empty tape (F2).
+
+### CSW
+
+A tape recorded as pulse lengths (Compressed Square Wave, Ramsoft, versions 1 and 2; RLE and Z-RLE compression).
+- SN finds the blocks saved by the ROM in the pulses and shows them as rows, as in TZX: a header with name, type, start and length, then the data. The speed of the cassette player may differ from the normal one. F3 and F5 work as in TAP.
+- The rest of the signal (turbo loaders, protections, damaged places) is a `CSW` row. It is copied only into a TZX, as a `#18` block with the same pulses, to the PC as a TZX of a single block.
+- Silence between blocks is not shown as a row: it becomes the pause of the block before.
+- A CSW file from the PC is copied into a TZX block by block, into other images as files.
+
+Read-only.
 
 ---
 

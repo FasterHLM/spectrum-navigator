@@ -214,11 +214,12 @@ pub(crate) fn picks(p: &Panel) -> Vec<PanelPick> {
 pub const READ_ONLY: &str = "Archive is read-only";
 
 /// An image shown in `src` that is not written: a QL hard disk (QXL.WIN) that is
-/// damaged (the opening check failed) or inside a zip archive, or any image
-/// inside a tar archive. Changes are refused before any question.
-fn ql_hard_disk_read_only(src: &PanelSource) -> bool {
+/// damaged (the opening check failed) or inside a zip archive, a CSW tape, or any
+/// image inside a tar archive. Changes are refused before any question.
+fn never_written(src: &PanelSource) -> bool {
     match src {
         PanelSource::Image { img: Image::Qdos(q), loc } if q.is_win() => q.read_only() || matches!(loc, ImageLoc::Zip { .. }),
+        PanelSource::Image { img: Image::Tzx(t), .. } if t.read_only() => true,
         PanelSource::Image { loc, .. } => loc.in_tar(),
         _ => false,
     }
@@ -229,9 +230,9 @@ fn ql_hard_disk(src: &PanelSource) -> bool {
     matches!(src, PanelSource::Image { img: Image::Qdos(q), .. } if q.is_win())
 }
 
-/// `ReadOnly` for an image in `src` that is not written (see [`ql_hard_disk_read_only`]).
-fn refuse_ql_hard_disk(src: &PanelSource) -> AppResult {
-    if ql_hard_disk_read_only(src) {
+/// `ReadOnly` for an image in `src` that is not written (see [`never_written`]).
+fn refuse_never_written(src: &PanelSource) -> AppResult {
+    if never_written(src) {
         return Err(ce(Error::ReadOnly));
     }
     Ok(())
@@ -501,7 +502,7 @@ fn copy_or_move(app: &mut App, source: CopySource, to: Side, raw: bool, keep: bo
         return Err(READ_ONLY.into());
     }
     // A NEX or SPG file, a cartridge, an IS-DOS disk or a QL hard disk takes nothing: refused before any question.
-    if matches!(target.source, PanelSource::Image { img: Image::Nex(_) | Image::Cart(_) | Image::Spg(_) | Image::Snap(_) | Image::Prog(_) | Image::Isdos(_) | Image::Hdf(_) | Image::Sec(_), .. }) || ql_hard_disk_read_only(&target.source) {
+    if matches!(target.source, PanelSource::Image { img: Image::Nex(_) | Image::Cart(_) | Image::Spg(_) | Image::Snap(_) | Image::Prog(_) | Image::Isdos(_) | Image::Hdf(_) | Image::Sec(_), .. }) || never_written(&target.source) {
         return Err(ce(Error::ReadOnly));
     }
     let empty = match &source {
@@ -2481,7 +2482,7 @@ fn save_all(img: &mut Image, loc: &ImageLoc, ts: &[Transfer]) -> AppResult {
 pub fn delete(app: &mut App) -> AppResult {
     let items = selection(app.active());
     let Some(first) = items.first() else { return Ok(()) };
-    refuse_ql_hard_disk(&app.active().source)?;
+    refuse_never_written(&app.active().source)?;
     let lines = match (&app.active().source, items.len()) {
         (PanelSource::Found { .. }, _) => return Err("Not available in find results".into()),
         (PanelSource::Zip { .. }, _) => return Err(READ_ONLY.into()),
@@ -2603,8 +2604,8 @@ pub fn move_files(app: &mut App) -> AppResult {
             // Checked before copying: nothing could be removed afterwards.
             let read_only = match &app.active().source {
                 PanelSource::Image { img: Image::Dsk(d), .. } => d.read_only,
-                PanelSource::Image { img: Image::Qdos(q), .. } => q.read_only() || ql_hard_disk_read_only(&app.active().source),
-                PanelSource::Image { loc, .. } if loc.in_tar() => true,
+                PanelSource::Image { img: Image::Qdos(q), .. } => q.read_only() || never_written(&app.active().source),
+                PanelSource::Image { .. } if never_written(&app.active().source) => true,
                 PanelSource::Image { img: Image::Nex(_) | Image::Cart(_) | Image::Spg(_) | Image::Snap(_) | Image::Prog(_) | Image::Isdos(_) | Image::Hdf(_) | Image::Sec(_), .. } => true,
                 _ => false,
             };
@@ -2670,7 +2671,7 @@ fn holds_target(app: &App, items: &[Item]) -> bool {
 /// 10-character name (a folder 26; the type is F4's); QL: 36 characters (the
 /// type is F4's); TR-DOS: name and type.
 fn rename_image_dialog(img: &Image, idx: usize, entry: &Entry, cfg: &CopyCfg) -> Result<Dialog, String> {
-    if matches!(img, Image::Qdos(q) if q.is_win() && q.read_only()) {
+    if matches!(img, Image::Qdos(q) if q.is_win() && q.read_only()) || matches!(img, Image::Tzx(t) if t.read_only()) {
         return Err(ce(Error::ReadOnly));
     }
     if matches!(img, Image::Bsdos(_)) && img.folder().is_none() {
@@ -2856,7 +2857,7 @@ pub fn rename_only(app: &mut App) -> AppResult {
         PanelSource::ZxArt { .. } => Err(crate::zxart::read_only(&app.active().source).into()),
         PanelSource::Found { .. } => Err("Not available in find results".into()),
         PanelSource::Image { img, .. } => {
-            refuse_ql_hard_disk(&app.active().source)?;
+            refuse_never_written(&app.active().source)?;
             let ItemKind::Zx { idx, entry, .. } = &cur.kind else { return Ok(()) };
             let d = rename_image_dialog(img, *idx, entry, &app.cfg.copy)?;
             open_dialog(app, d)
@@ -3121,7 +3122,7 @@ fn ql_bytes(text: &str) -> Vec<u8> {
 }
 
 pub fn label(app: &mut App) -> AppResult {
-    refuse_ql_hard_disk(&app.active().source)?;
+    refuse_never_written(&app.active().source)?;
     let PanelSource::Image { img, .. } = &app.active().source else { return Err("Not available on a PC panel".into()) };
     if let Image::Mdos(m) = img {
         let shown: Vec<u8> = m.label().iter().map(|&c| if c == 0 { b' ' } else { c }).collect();
@@ -3528,7 +3529,7 @@ fn run_edit_plus3(app: &mut App, idx: usize, values: &[String]) -> AppResult {
 }
 
 pub fn edit_params(app: &mut App) -> AppResult {
-    refuse_ql_hard_disk(&app.active().source)?;
+    refuse_never_written(&app.active().source)?;
     let PanelSource::Image { img, .. } = &app.active().source else { return Err("Not available on a PC panel".into()) };
     if matches!(img, Image::Dsk(_)) {
         return edit_plus3(app);
@@ -4145,7 +4146,7 @@ fn replace_new_image_sd(app: &mut App, path: &str, kind: &NewKind) -> AppResult 
 }
 
 pub fn mkdir(app: &mut App) -> AppResult {
-    refuse_ql_hard_disk(&app.active().source)?;
+    refuse_never_written(&app.active().source)?;
     let in_bsdos = matches!(app.active().source, PanelSource::Image { img: Image::Bsdos(_), .. });
     if in_bsdos {
         let f = Field::new("Name", "", BSDOS_DIR_NAME_LEN);

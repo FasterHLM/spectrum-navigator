@@ -143,7 +143,7 @@ const TOPICS: &[Topic] = &[
     Topic { id: "find", title: "Find", text: FIND },
     Topic { id: "formats", title: "Image formats", text: FORMATS },
     Topic { id: "trdos", title: "TR-DOS: TRD, SCL, FDI, FDD, UDI, TD0, Hobeta", text: TRDOS },
-    Topic { id: "tape", title: "Tapes: TAP, TZX, PZX", text: TAPE },
+    Topic { id: "tape", title: "Tapes: TAP, TZX, PZX, CSW", text: TAPE },
     Topic { id: "mdr", title: "ZX Microdrive: MDR", text: MDR },
     Topic { id: "dsk", title: "+3DOS: DSK", text: DSK },
     Topic { id: "mdos", title: "Didaktik MDOS: D80, D40", text: MDOS },
@@ -379,8 +379,8 @@ const FIND: &[&str] = &[
 ];
 
 const FORMATS: &[&str] = &[
-    "Images: TRD, SCL, FDI, FDD, UDI, TD0, TAP, TZX, PZX, ZX Microdrive MDR,",
-    "  +3/CPC DSK, Didaktik D80/D40,",
+    "Images: TRD, SCL, FDI, FDD, UDI, TD0, TAP, TZX, PZX, CSW,",
+    "  ZX Microdrive MDR, +3/CPC DSK, Didaktik D80/D40,",
     "  MB-02 BS-DOS MBD/MBH, +D/DISCiPLE MGT, SAM Coupe disks (.mgt .dsk",
     "  .sad), Sinclair QL disks (.img), Microdrive cartridges (.mdv) and",
     "  hard disks (QXL.WIN),",
@@ -392,7 +392,7 @@ const FORMATS: &[&str] = &[
     "  Hobeta files on the PC.",
     "",
     "   ~TR-DOS: TRD, SCL, FDI, FDD, UDI, TD0, Hobeta~@trdos@",
-    "   ~Tapes: TAP, TZX, PZX~@tape@",
+    "   ~Tapes: TAP, TZX, PZX, CSW~@tape@",
     "   ~ZX Microdrive: MDR~@mdr@",
     "   ~+3DOS: DSK~@dsk@",
     "   ~Didaktik MDOS: D80, D40~@mdos@",
@@ -440,6 +440,10 @@ const TAPE: &[&str] = &[
     "  copies only into another PZX, to the PC as a one-block .pzx. The first",
     "  PZXT row cannot be deleted. F2 PZX makes an empty tape; saved files",
     "  get the ROM pulses (pilot 8063 / 3223, tail 945) and a 1 s pause.",
+    "CSW (a recording as pulse lengths, versions 1 and 2): read-only. The",
+    "  blocks saved by the ROM are found in it: names, F3, F5 as in TAP. The",
+    "  rest (turbo loaders, protections, damage) is a CSW row: it copies",
+    "  only into a TZX, to the PC as a one-block .tzx.",
 ];
 
 const DSK: &[&str] = &[

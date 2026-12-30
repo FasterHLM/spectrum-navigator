@@ -15,6 +15,7 @@
   - [TAP](#tap)
   - [TZX](#tzx)
   - [PZX](#pzx)
+  - [CSW](#csw)
 - [Dischi di altri sistemi](#dischi-di-altri-sistemi)
   - [DSK](#dsk)
   - [D80, D40](#d80-d40)
@@ -664,6 +665,43 @@ Nastro Perfect ZX Tape: i blocchi descrivono in sostanza gli impulsi. Il file in
 | `PULS` | pilota: contatore `0x8000 \| n`, 2168, 667, 735; `n` = 8063 per l'intestazione (flag < 128) e 3223 per i dati |
 | `DATA` | numero di bit = `lunghezza × 8` (bit 31 = 1), tail = 945, p0 = p1 = 2, zeri `855, 855`, uni `1710, 1710`, dati del blocco TAP |
 | `PAUS` | 3 500 000 cicli di clock (1 secondo) |
+
+## CSW
+
+| Dove si usa | |
+|---|---|
+| Computer | ZX Spectrum e altri computer con nastro |
+| Autore del formato | Ramsoft, versioni 1.01 e 2.0 |
+| Particolarità | Solo lunghezze degli impulsi, senza divisione in blocchi |
+
+L'onda quadra di un nastro: lunghezze degli impulsi in campioni. Firma `Compressed Square Wave` + `0x1A`; la versione è nei byte `+0x17` (major) e `+0x18` (minor).
+
+**Versione 1**
+
+| Offset | Dimensione | Campo | Descrizione |
+|---|---|---|---|
+| +0x19 | 2 | frequenza | Campioni al secondo. |
+| +0x1B | 1 | compressione | 1 — RLE. |
+| +0x1C | 1 | flag | Bit 0 — livello iniziale. |
+| +0x1D | 3 | riservato | Zeri. |
+| +0x20 | … | dati | RLE |
+
+**Versione 2**
+
+| Offset | Dimensione | Campo | Descrizione |
+|---|---|---|---|
+| +0x19 | 4 | frequenza | Campioni al secondo. |
+| +0x1D | 4 | impulsi | Numero di impulsi. |
+| +0x21 | 1 | compressione | 1 — RLE, 2 — Z-RLE (RLE compresso con zlib). |
+| +0x22 | 1 | flag | Bit 0 — livello iniziale. |
+| +0x23 | 1 | estensione `H` | Lunghezza dell'estensione dell'intestazione. |
+| +0x24 | 16 | programma | Nome del programma, ASCII. |
+| +0x34 | `H` | estensione | Viene saltata. |
+| +0x34 + `H` | … | dati | RLE / Z-RLE |
+
+**RLE.** Un byte è la lunghezza di un impulso in campioni. Byte 0: la lunghezza non sta in un byte ed è nei quattro byte successivi (`u32`).
+
+**Ricerca dei blocchi della ROM.** Lunghezza in T = campioni × 3 500 000 / frequenza. Gli impulsi si prendono a coppie e si confrontano con il tono pilota dello stesso blocco: pilota 2168 (almeno 256 impulsi, velocità 80–125 %), sincronismo 667 + 735, bit 0: 855 + 855, bit 1: 1710 + 1710.
 
 ---
 

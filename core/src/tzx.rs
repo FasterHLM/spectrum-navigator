@@ -5,6 +5,7 @@
 //! the others are shown by label and kept byte for byte.
 
 use crate::tap::{file_blocks, load_block, num, tap_entry, TapBlock, TapEntry};
+use crate::csw::CswInfo;
 use crate::{Error, Result, ZxFile};
 
 pub(crate) const SIGNATURE: &[u8; 8] = b"ZXTape!\x1A";
@@ -26,6 +27,8 @@ pub struct Tzx {
     pub major: u8,
     pub minor: u8,
     pub blocks: Vec<TzxBlock>,
+    /// The CSW file the blocks were found in ([`crate::csw`]): such a tape is never written.
+    pub csw: Option<CswInfo>,
 }
 
 impl Default for Tzx {
@@ -170,7 +173,7 @@ impl TzxBlock {
 impl Tzx {
     /// Empty tape, version 1.20.
     pub fn new() -> Tzx {
-        Tzx { major: 1, minor: 20, blocks: Vec::new() }
+        Tzx { major: 1, minor: 20, blocks: Vec::new(), csw: None }
     }
 
     pub fn parse(bytes: &[u8]) -> Result<Tzx> {
@@ -191,7 +194,7 @@ impl Tzx {
             blocks.push(TzxBlock { id, body: rest[..len].to_vec() });
             pos += 1 + len;
         }
-        Ok(Tzx { major: bytes[8], minor: bytes[9], blocks })
+        Ok(Tzx { major: bytes[8], minor: bytes[9], blocks, csw: None })
     }
 
     pub fn to_bytes(&self) -> Vec<u8> {
@@ -235,8 +238,21 @@ impl Tzx {
         load_block(&refs, idx, hobeta_start_addr)
     }
 
+    /// Read from a CSW file: never written.
+    pub fn read_only(&self) -> bool {
+        self.csw.is_some()
+    }
+
+    fn writable(&self) -> Result<()> {
+        if self.read_only() {
+            return Err(Error::ReadOnly);
+        }
+        Ok(())
+    }
+
     /// Appends a header block and a data block, each with a 1000 ms pause.
     pub fn save(&mut self, f: &ZxFile) -> Result<()> {
+        self.writable()?;
         let pair = file_blocks(f)?;
         self.blocks.extend(pair.iter().map(|b| TzxBlock::standard(b, SAVE_PAUSE_MS)));
         Ok(())
@@ -248,6 +264,7 @@ impl Tzx {
 
     /// Renames a standard header block, keeping its pause.
     pub fn rename(&mut self, idx: usize, name: &[u8]) -> Result<()> {
+        self.writable()?;
         let b = self.blocks.get_mut(idx).ok_or_else(|| fmt("no such block"))?;
         let mut t = b.tap_block().ok_or_else(|| fmt("not a header block"))?;
         t.rename_header(name)?;
@@ -261,6 +278,7 @@ impl Tzx {
     /// references outside the tape are kept. Deleting a referenced block is
     /// refused. Nothing changes on error.
     pub fn delete(&mut self, idxs: &[usize]) -> Result<()> {
+        self.writable()?;
         let n = self.blocks.len();
         if idxs.iter().any(|&i| i >= n) {
             return Err(fmt("no such block"));

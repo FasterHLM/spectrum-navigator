@@ -25,6 +25,7 @@ use crate::mdr::{self, Mdr, MdrEntry, MdrFile};
 use crate::mgt::{self, Mgt, MgtEntry, MgtFile};
 use crate::nex::{self, Nex};
 use crate::opus::{Opus, OpusEntry, OpusFile};
+use crate::csw;
 use crate::pzx::{Pzx, SIGNATURE as PZX_SIGNATURE};
 use crate::plus3::{name83, Plus3Entry, Plus3File, Plus3Fs, Plus3Header};
 use crate::qdos::{self, QdosEntry, QdosFile, QlMedium, QlWin};
@@ -56,6 +57,7 @@ pub enum Image {
     Scl(Scl),
     Tap(Tap),
     Dsk(Plus3Fs),
+    /// A TZX tape, or a CSW one (read only, see [`crate::csw`]).
     Tzx(Tzx),
     /// A PZX tape (Perfect ZX Tape): rows as in TAP and TZX.
     Pzx(Pzx),
@@ -765,7 +767,7 @@ impl Image {
     /// boot sector with a matching size, or extension `d80`/`d40`), BS-DOS (a
     /// sane boot sector with a matching size or whole 2 MiB slots, or extension
     /// `mbd`/`mbh`), MGT by extension `mgt` (also `dsk`/`sad` of 819200 bytes
-    /// without a TR-DOS sector 9), TZX, TAP (only for extension `tap`), a ZX Microdrive
+    /// without a TR-DOS sector 9), TZX, CSW, TAP (only for extension `tap`), a ZX Microdrive
     /// cartridge (see [`mdr::is_mdr`], or extension `mdr`),
     /// MGT by content (819200 bytes, a sane directory, no TR-DOS sector 9), TRD.
     /// A signature that fails to parse falls
@@ -832,6 +834,8 @@ impl Image {
             Some(Mgt::parse(&bytes).map(Image::Mgt))
         } else if bytes.starts_with(TZX_SIGNATURE) {
             Some(Tzx::parse(&bytes).map(Image::Tzx))
+        } else if csw::is_csw(&bytes) {
+            Some(csw::parse(&bytes).map(Image::Tzx))
         } else if bytes.starts_with(PZX_SIGNATURE) {
             Some(Pzx::parse(&bytes).map(Image::Pzx))
         } else if ext_hint.eq_ignore_ascii_case("tap") {
@@ -1230,7 +1234,8 @@ impl Image {
         let flawed = matches!(self, Image::Fdi(t) if t.disk.read_only())
             || matches!(self, Image::Trd(t) if t.disk.read_only)
             || matches!(self, Image::Scl(s) if s.read_only())
-            || matches!(self, Image::Tap(t) if t.read_only());
+            || matches!(self, Image::Tap(t) if t.read_only())
+            || matches!(self, Image::Tzx(t) if t.read_only());
         if flawed {
             return Err(Error::ReadOnly);
         }
@@ -1357,6 +1362,7 @@ impl Image {
             (Image::Bsdos(v), Transfer::Bsdos(f)) => v.save(f),
             (Image::Mgt(m), Transfer::Mgt(f)) => mgt_rw(m)?.save(f),
             (Image::Qdos(q), Transfer::Qdos(f)) => qdos_rw(q)?.save(f),
+            (Image::Tzx(z), Transfer::Raw(_)) if z.read_only() => Err(Error::ReadOnly),
             (Image::Tzx(z), Transfer::Raw(b)) => {
                 z.push_raw(b.clone());
                 Ok(())
@@ -1616,9 +1622,10 @@ impl Image {
         }
     }
 
-    /// A QL hard disk (QXL.WIN) the opening check did not find whole is never written.
+    /// A QL hard disk (QXL.WIN) the opening check did not find whole is never written,
+    /// nor a tape read from a CSW (its bytes would become a TZX).
     fn writable(&self) -> Result<()> {
-        if matches!(self, Image::Qdos(q) if q.is_win() && q.read_only()) {
+        if matches!(self, Image::Qdos(q) if q.is_win() && q.read_only()) || matches!(self, Image::Tzx(t) if t.read_only()) {
             return Err(Error::ReadOnly);
         }
         Ok(())

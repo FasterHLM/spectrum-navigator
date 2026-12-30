@@ -258,7 +258,7 @@ mirror on archive.org), read-only.
 
 ## Formats (brief)
 
-- TR-DOS: TRD, SCL, FDI, FDD, Hobeta files; UDI and TD0 (read-only); TAP, TZX and PZX tapes; ZX Microdrive MDR cartridges (F2 creates an empty one);
+- TR-DOS: TRD, SCL, FDI, FDD, Hobeta files; UDI and TD0 (read-only); TAP, TZX and PZX tapes, CSW (read-only); ZX Microdrive MDR cartridges (F2 creates an empty one);
 - +3DOS DSK, Didaktik D80/D40, MB-02 MBD/MBH (F2 creates a hard disk MBH too), +D/DISCiPLE MGT, Opus Discovery OPD (F2 creates), Kempston Disk Interface KDI (F2 creates), SAM Coupé disks;
 - Sinclair QL: IMG floppies, MDV cartridges, QXL.WIN hard disks (with folders; F2 creates an empty one);
 - IS-DOS disks (FDI, IMG, UDI, TD0), ZX Next NEX, TS-Config SPG, Z80/SLT/SNA/SNX/SP/SZX snapshots, IF2 ROM and Timex DCK cartridges (read-only);

@@ -30,6 +30,7 @@ Podręcznik — [read_me.pl.md](docs/read_me.pl.md) i `F1` w programie; pozosta�
 | Hobeta | plik TR-DOS na PC | — | — |
 | UDI, TD0 | TR-DOS, IS-DOS (Unreal Speccy, Teledisk) | — | — |
 | TAP, TZX, PZX | taśmy | ✅ | ✅ |
+| CSW | taśmy (impulsy) | — | — |
 | MDR | kartridże ZX Microdrive | ✅ | ✅ |
 | DSK | +3DOS, Amstrad CPC | ✅ | ✅ |
 | D80, D40 | Didaktik MDOS | ✅ | ✅ |

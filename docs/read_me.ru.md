@@ -249,7 +249,7 @@ archive.org), только для чтения.
 
 ## Форматы (кратко)
 
-- TR-DOS: TRD, SCL, FDI, FDD, файлы Hobeta; UDI и TD0 (только чтение); ленты TAP, TZX и PZX; картриджи ZX Microdrive MDR (F2 создаёт пустой);
+- TR-DOS: TRD, SCL, FDI, FDD, файлы Hobeta; UDI и TD0 (только чтение); ленты TAP, TZX и PZX, CSW (только чтение); картриджи ZX Microdrive MDR (F2 создаёт пустой);
 - +3DOS DSK, Didaktik D80/D40, MB-02 MBD/MBH (F2 создаёт и жёсткий диск MBH), +D/DISCiPLE MGT, Opus Discovery OPD (F2 создаёт), Kempston Disk Interface KDI (F2 создаёт), диски SAM Coupé;
 - Sinclair QL: дискеты IMG, картриджи MDV, жёсткие диски QXL.WIN (с папками; F2 создаёт пустой);
 - диски IS-DOS (FDI, IMG, UDI, TD0), ZX Next NEX, TS-Config SPG, снимки Z80/SLT/SNA/SNX/SP/SZX, картриджи IF2 ROM и Timex DCK (только чтение);

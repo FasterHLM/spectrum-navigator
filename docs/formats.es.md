@@ -24,6 +24,7 @@ La estructura byte a byte de cada formato (cabeceras, directorios, sumas de comp
 | [TAP](#tap) | cinta | ✅ | ✅ | ✅ |
 | [TZX](#tzx) | cinta | ✅ | ✅ | ✅ |
 | [PZX](#pzx) | cinta (Perfect ZX Tape) | ✅ | ✅ | ✅ |
+| [CSW](#csw) | cinta (Compressed Square Wave) | ✅ | — | — |
 | [MDR](#mdr) | ZX Microdrive | ✅ | ✅ | ✅ |
 | [DSK](#dsk) | +3DOS, CPC | ✅ | ✅ | ✅ |
 | [D80, D40](#d80-d40) | Didaktik MDOS | ✅ | ✅ | ✅ |
@@ -139,6 +140,16 @@ La cinta Perfect ZX Tape (Patrik Rak, versión 1.0): bloques de una etiqueta de 
 - Un archivo PZX del PC se copia a un PZX bloque a bloque; los archivos de TAP y de otras imágenes entran como archivos: una cabecera y un bloque de datos con un piloto de 8063 y 3223 pulsos, una cola de 945 T y una pausa de un segundo.
 
 Lectura, escritura, creación de una cinta vacía (F2).
+
+### CSW
+
+Una cinta grabada como longitudes de pulsos (Compressed Square Wave, Ramsoft, versiones 1 y 2; compresión RLE y Z-RLE).
+- SN encuentra en los pulsos los bloques grabados por la ROM y los muestra como filas, igual que en TZX: una cabecera con nombre, tipo, inicio y longitud, y después los datos. La velocidad del casete puede diferir de la normal. F3 y F5 funcionan como en TAP.
+- El resto de la señal (cargadores turbo, protecciones, zonas dañadas) es una fila `CSW`. Solo se copia a un TZX, como bloque `#18` con los mismos pulsos, y al PC como un TZX de un solo bloque.
+- El silencio entre bloques no se muestra como fila: pasa a ser la pausa del bloque anterior.
+- Un archivo CSW del PC se copia a un TZX bloque a bloque, y a otras imágenes como archivos.
+
+Solo lectura.
 
 ---
 

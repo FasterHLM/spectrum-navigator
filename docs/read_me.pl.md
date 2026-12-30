@@ -249,7 +249,7 @@ archive.org), tylko do odczytu.
 
 ## Formaty (w skrócie)
 
-- TR-DOS: TRD, SCL, FDI, FDD, pliki Hobeta; UDI i TD0 (tylko odczyt); taśmy TAP, TZX i PZX; kartridże ZX Microdrive MDR (F2 tworzy pusty);
+- TR-DOS: TRD, SCL, FDI, FDD, pliki Hobeta; UDI i TD0 (tylko odczyt); taśmy TAP, TZX i PZX, CSW (tylko odczyt); kartridże ZX Microdrive MDR (F2 tworzy pusty);
 - +3DOS DSK, Didaktik D80/D40, MB-02 MBD/MBH (F2 tworzy także dysk twardy MBH), +D/DISCiPLE MGT, Opus Discovery OPD (F2 tworzy), Kempston Disk Interface KDI (F2 tworzy), dyski SAM Coupé;
 - Sinclair QL: dyskietki IMG, kartridże MDV, dyski twarde QXL.WIN (z folderami; F2 tworzy pusty);
 - dyski IS-DOS (FDI, IMG, UDI, TD0), ZX Next NEX, TS-Config SPG, zrzuty Z80/SLT/SNA/SNX/SP/SZX, kartridże IF2 ROM i Timex DCK (tylko odczyt);

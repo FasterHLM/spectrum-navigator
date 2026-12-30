@@ -30,6 +30,7 @@
 | Hobeta | файл TR-DOS на ПК | — | — |
 | UDI, TD0 | TR-DOS, IS-DOS (Unreal Speccy, Teledisk) | — | — |
 | TAP, TZX, PZX | ленты | ✅ | ✅ |
+| CSW | ленты (импульсы) | — | — |
 | MDR | картриджи ZX Microdrive | ✅ | ✅ |
 | DSK | +3DOS, Amstrad CPC | ✅ | ✅ |
 | D80, D40 | Didaktik MDOS | ✅ | ✅ |

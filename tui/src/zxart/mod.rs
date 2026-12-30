@@ -1396,7 +1396,7 @@ pub fn cache_copy(p: &Panel) -> bool {
 /// Extensions of the files Enter tries to open as images (others are not downloaded).
 const IMAGE_EXTS: &[&str] = &[
     "trd", "scl", "fdi", "fdd", "tap", "tzx", "dsk", "d80", "d40", "mbd", "mbh", "mgt", "sad", "img", "mdv", "win", "nex",
-    "mdr", "spg", "rom", "dck", "p", "z81", "o", "opd", "kdi", "gz", "z80", "sna", "snx", "szx", "udi", "td0", "hdf", "pzx", "sp", "slt",
+    "mdr", "spg", "rom", "dck", "p", "z81", "o", "opd", "kdi", "gz", "z80", "sna", "snx", "szx", "udi", "td0", "hdf", "pzx", "csw", "sp", "slt",
 ];
 
 fn image_ext(name: &str) -> bool {

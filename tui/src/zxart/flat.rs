@@ -251,6 +251,15 @@ pub(super) struct Known {
 /// Units planned (and their files queued) ahead of the one being written.
 const LOOKAHEAD: usize = 16;
 
+/// The window's line above the file's: the unit's folder. A unit that is itself a
+/// file (sinclairql.net) has the folder it is in, not its own path twice.
+fn heading<'a>(name: &'a str, plan: &Result<Vec<Planned>, String>) -> &'a str {
+    match plan {
+        Ok(p) if p.len() == 1 && p[0].dest.join("/") == name => name.rsplit_once('/').map_or("", |(folder, _)| folder),
+        _ => name,
+    }
+}
+
 /// Writes the units in order while `workers` threads download the
 /// files of the next ones. Bytes: the window counts what is downloaded (each
 /// request adds the pieces it receives); a file that is in the cache already
@@ -303,10 +312,11 @@ fn write_all(
             }
             let Some(work) = ahead.pop_front() else { break };
             // Files counted: the title is shown, not counted as one.
+            let head = heading(&work.name, &work.plan);
             if known.is_empty() {
-                pg.file(&work.name, 0);
+                pg.file(head, 0);
             } else {
-                pg.folder(&work.name);
+                pg.folder(head);
             }
             pg.set_tally(&done.tally());
             // The window counts files (each as it is written) or units.
@@ -366,7 +376,7 @@ fn write_all(
                         fetched = true;
                         queued -= 1;
                         // The file the copy waits for (the others come meanwhile).
-                        pg.set_item(shown.strip_prefix(&format!("{}/", work.name)).unwrap_or(&shown));
+                        pg.set_item(shown.strip_prefix(&format!("{head}/")).unwrap_or(&shown));
                         pool.wait(id, pg).ok_or_else(|| pg.cancel_message())?
                     }
                 };

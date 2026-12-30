@@ -67,6 +67,7 @@ fn crc32(data: &[u8]) -> u32 {
 struct Site {
     zip: Mutex<Vec<u8>>,
     asked: Mutex<Vec<String>>,
+    wait: Mutex<u64>,
 }
 
 impl Fetch for Site {
@@ -83,6 +84,8 @@ impl Fetch for Site {
         if body.len() as u64 > max {
             return Err(NetError::TooLarge);
         }
+        // Time for the copy to come to the file it waits for.
+        std::thread::sleep(std::time::Duration::from_millis(*self.wait.lock().unwrap()));
         if !seen(body.len() as u64) {
             return Err(NetError::Stopped);
         }
@@ -204,6 +207,31 @@ fn a_folder_is_copied() {
         s.app.last_error = None;
     }
     assert!(!s.dirs.path().join("evil.zip").exists());
+}
+
+#[test]
+fn the_window_shows_the_folder_and_the_file_in_it() {
+    let mut s = setup();
+    to_root(&mut s.app);
+    *s.site.wait.lock().unwrap() = 100;
+    let lines = Arc::new(Mutex::new(Vec::new()));
+    let (l, pg) = (lines.clone(), s.app.progress.clone());
+    pg.watch(move |p| {
+        if p.title == "Download" && !p.item.is_empty() {
+            l.lock().unwrap().push((p.name.clone(), p.item.clone()));
+        }
+        false
+    });
+    let i = s.app.left.items.iter().position(|i| i.name == "Programs").unwrap();
+    s.app.left.move_to(i);
+    s.app.handle(Action::Copy).unwrap();
+    while matches!(s.app.mode, Mode::Dialog(_)) {
+        let _ = s.app.handle(Action::Enter);
+    }
+    let lines = lines.lock().unwrap();
+    let want = [("Programs", "README.TXT"), ("Programs/GRAPHICS", "draw.zip"), ("Programs/PROGS/PAINTER", "paint.zip")];
+    assert!(!lines.is_empty());
+    assert!(lines.iter().all(|(n, i)| want.contains(&(n.as_str(), i.as_str()))), "{lines:?}");
 }
 
 #[test]

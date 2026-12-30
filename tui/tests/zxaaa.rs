@@ -270,11 +270,13 @@ fn open(app: &mut App, name: &str) {
     app.handle(Action::Enter).unwrap();
 }
 
-/// The zxaaa.net root on the left panel, through the drive menu (its row is the last).
+/// The zxaaa.net root on the left panel, through the drive menu (its row is the fourth from the end).
 fn to_root(app: &mut App) {
     app.handle(Action::Drives(Side::Left)).unwrap();
     app.handle(Action::End).unwrap();
-    // The last rows are ZXDB and TOSEC; zxaaa.net is the one before them (under vtrd.in).
+    // sinclairql.net's row is the last.
+    app.handle(Action::Up).unwrap();
+    // Then come TOSEC and ZXDB; zxaaa.net is the one before them (under vtrd.in).
     app.handle(Action::Up).unwrap();
     app.handle(Action::Up).unwrap();
     let _ = app.handle(Action::Enter);
@@ -333,7 +335,7 @@ fn drive_menu_row_and_the_folders() {
     let Setup { _dirs, mut app, site, .. } = setup();
     app.handle(Action::Drives(Side::Left)).unwrap();
     let Mode::Drives(m) = &app.mode else { panic!() };
-    assert_eq!(m.rows[m.rows.len() - 4..m.rows.len() - 2], [zxsn::drives::Row::Vtrd, zxsn::drives::Row::Zxaaa]);
+    assert_eq!(m.rows[m.rows.len() - 5..m.rows.len() - 3], [zxsn::drives::Row::Vtrd, zxsn::drives::Row::Zxaaa]);
     app.handle(Action::Cancel).unwrap();
     to_root(&mut app);
     assert_eq!(title(&app), "zxaaa.net/");
@@ -489,6 +491,8 @@ fn ctrl_r_on_another_site_keeps_these_pages() {
     // The right panel on zxart.ee (the test site has none of it: an error, no matter), Ctrl+R there.
     app.handle(Action::Drives(Side::Right)).unwrap();
     app.handle(Action::End).unwrap();
+    // sinclairql.net's row is the last.
+    app.handle(Action::Up).unwrap();
     for _ in 0..4 {
         app.handle(Action::Up).unwrap();
     }

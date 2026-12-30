@@ -143,7 +143,7 @@ const TOPICS: &[Topic] = &[
     Topic { id: "find", title: "Find", text: FIND },
     Topic { id: "formats", title: "Image formats", text: FORMATS },
     Topic { id: "trdos", title: "TR-DOS: TRD, SCL, FDI, FDD, UDI, TD0, Hobeta", text: TRDOS },
-    Topic { id: "tape", title: "Tapes: TAP, TZX, PZX, CSW", text: TAPE },
+    Topic { id: "tape", title: "Tapes: TAP, TZX, PZX, CSW, WAV", text: TAPE },
     Topic { id: "mdr", title: "ZX Microdrive: MDR", text: MDR },
     Topic { id: "dsk", title: "+3DOS: DSK", text: DSK },
     Topic { id: "mdos", title: "Didaktik MDOS: D80, D40", text: MDOS },
@@ -163,6 +163,7 @@ const TOPICS: &[Topic] = &[
     Topic { id: "zxdb", title: "ZXDB catalogue", text: ZXDB },
     Topic { id: "tosec", title: "TOSEC catalogue", text: TOSEC },
     Topic { id: "zxaaa", title: "zxaaa.net catalogue", text: ZXAAA },
+    Topic { id: "sinclairql", title: "sinclairql.net catalogue", text: QLDIST },
     Topic { id: "hdf", title: "IDE hard disks: HDF", text: HDF },
     Topic { id: "sd", title: "SD card images", text: SD },
     Topic { id: "config", title: "Config file", text: CONFIG },
@@ -252,11 +253,11 @@ const DRIVES: &[&str] = &[
     "If the desktop takes Alt+F1/Alt+F2 (GNOME, KDE, Xfce): F10, Left or",
     "  Right, Change drive opens the same menu.",
     "The panel's own drive has a check mark.",
-    "The last rows, zxart.ee, vtrd.in, zxaaa.net, ZXDB and TOSEC, show the",
+    "The last rows, from zxart.ee to sinclairql.net, show the",
     "  online catalogues in that panel: ~zxart.ee~@zxart@, ~vtrd.in~@vtrd@ (the",
     "  TR-DOS archive), ~zxaaa.net~@zxaaa@ (the ZX Spectrum demo archive),",
-    "  ~ZXDB~@zxdb@ (the Spectrum Computing database) and ~TOSEC~@tosec@ (the",
-    "  TOSEC software set).",
+    "  ~ZXDB~@zxdb@ (the Spectrum Computing database), ~TOSEC~@tosec@ (the",
+    "  TOSEC software set) and ~sinclairql.net~@sinclairql@ (Sinclair QL).",
 ];
 
 const MENU: &[&str] = &[
@@ -379,7 +380,7 @@ const FIND: &[&str] = &[
 ];
 
 const FORMATS: &[&str] = &[
-    "Images: TRD, SCL, FDI, FDD, UDI, TD0, TAP, TZX, PZX, CSW,",
+    "Images: TRD, SCL, FDI, FDD, UDI, TD0, TAP, TZX, PZX, CSW, WAV,",
     "  ZX Microdrive MDR, +3/CPC DSK, Didaktik D80/D40,",
     "  MB-02 BS-DOS MBD/MBH, +D/DISCiPLE MGT, SAM Coupe disks (.mgt .dsk",
     "  .sad), Sinclair QL disks (.img), Microdrive cartridges (.mdv) and",
@@ -392,7 +393,7 @@ const FORMATS: &[&str] = &[
     "  Hobeta files on the PC.",
     "",
     "   ~TR-DOS: TRD, SCL, FDI, FDD, UDI, TD0, Hobeta~@trdos@",
-    "   ~Tapes: TAP, TZX, PZX, CSW~@tape@",
+    "   ~Tapes: TAP, TZX, PZX, CSW, WAV~@tape@",
     "   ~ZX Microdrive: MDR~@mdr@",
     "   ~+3DOS: DSK~@dsk@",
     "   ~Didaktik MDOS: D80, D40~@mdos@",
@@ -432,7 +433,8 @@ const TAPE: &[&str] = &[
     "TAP: the blocks with their headers: name, type, start, length.",
     "TZX: standard blocks work like TAP. Other blocks (Turbo, Pause, Text...)",
     "  copy only into another TZX; to the PC as a one-block .tzx. Flow",
-    "  blocks (group, jump, loop, call, select) are never copied.",
+    "  blocks (group, jump, loop, call, select) are never copied. A file in",
+    "  Turbo blocks (a header, then Turbo data) works like a file of a TAP.",
     "PZX (Perfect ZX Tape): a ROM-speed file (pilot PULS, DATA, PAUS) is a",
     "  header or data row as in TAP: names, F3, F5 as a file, F6 rename, F8",
     "  (the row goes with its pilot and pause). Any other block (PULS, other",
@@ -441,9 +443,12 @@ const TAPE: &[&str] = &[
     "  PZXT row cannot be deleted. F2 PZX makes an empty tape; saved files",
     "  get the ROM pulses (pilot 8063 / 3223, tail 945) and a 1 s pause.",
     "CSW (a recording as pulse lengths, versions 1 and 2): read-only. The",
-    "  blocks saved by the ROM are found in it: names, F3, F5 as in TAP. The",
-    "  rest (turbo loaders, protections, damage) is a CSW row: it copies",
-    "  only into a TZX, to the PC as a one-block .tzx.",
+    "  blocks saved by the ROM are found in it: names, F3, F5 as in TAP; those",
+    "  of turbo loaders with the ROM's pilot are Turbo blocks. The rest (other",
+    "  loaders, protections, damage) is a CSW row: it copies only into a TZX,",
+    "  to the PC as a one-block .tzx.",
+    "WAV (a sound recording of a tape, up to 128 MB): read-only, the blocks",
+    "  are found as in CSW. A sound with no tape block in it stays a file.",
 ];
 
 const DSK: &[&str] = &[
@@ -763,7 +768,7 @@ const ZXDB: &[&str] = &[
 
 const TOSEC: &[&str] = &[
     "TOSEC, the Tosec set of ZX Spectrum software (the September 2023 mirror",
-    "  on archive.org), as a read-only panel: the last row of the ~drive menu~@drives@",
+    "  on archive.org), as a read-only panel: a row of the ~drive menu~@drives@",
     "  (Alt+F1, Alt+F2). Files are named by the TOSEC naming convention:",
     "  Title (year)(publisher)(machine)(country)(language)[flags].ext.",
     "The root: Sinclair, then the machines QL, ZX Spectrum, ZX81 (as in the",
@@ -791,8 +796,27 @@ const TOSEC: &[&str] = &[
     "F2, F4, F6..F9, Alt+L are refused: TOSEC is read-only.",
 ];
 
+const QLDIST: &[&str] = &[
+    "sinclairql.net, the Sinclair QL programs of THE DISTRIBUTION (the QL",
+    "  Preservation Project), as a read-only panel: the last row of the",
+    "  ~drive menu~@drives@ (Alt+F1, Alt+F2).",
+    "The root: Games (a zip a game) and Programs (zips in the folders of the",
+    "  set: CLUBQL, GRAPHICS, PSION, UTILS...). The other parts of the set",
+    "  (documents, magazines, disk images) are on the site only.",
+    "The site keeps it all in one zip of 3 GB. sn reads only its list of files",
+    "  (2 MB, once; it stays in the cache) and then each file by itself.",
+    "  Ctrl+R reads the list again: the site's zip changes with each version.",
+    "Enter downloads a zip into the cache (in its sinclairql folder) and opens",
+    "  it read-only; << comes back. F3 views any file.",
+    "F5: files or folders (marked ones too) into a PC folder or SD image; into",
+    "  another image files as PC files. A folder asks Copy N files; Esc stops,",
+    "  F5 again skips what is there; a file that fails is named at the end.",
+    "Alt+F7 searches names in the folder the panel is in and below it.",
+    "F2, F4, F6..F9, Alt+L are refused: sinclairql.net is read-only.",
+];
+
 const ZXAAA: &[&str] = &[
-    "zxaaa.net, the ZX Spectrum demo archive, as a read-only panel: the last",
+    "zxaaa.net, the ZX Spectrum demo archive, as a read-only panel: a",
     "  row of the ~drive menu~@drives@ (Alt+F1, Alt+F2). The title shows the path:",
     "  zxaaa.net/Groups/AIG/.",
     "The root follows the site's menu: Demos, Gifts, Cracktros (its database",

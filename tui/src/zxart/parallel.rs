@@ -41,6 +41,8 @@ pub struct Job {
     /// A page of HTML where a file was asked for is a browser check (ZXDB's
     /// hosts): that host is left for the next one.
     pub challenge: bool,
+    /// The answer is a part of a zip that holds this file of it.
+    pub member: Option<zxsn_core::zip::remote::RemoteEntry>,
 }
 
 impl Job {
@@ -334,6 +336,10 @@ impl Downloader {
             match self.get(url, pg) {
                 Ok(data) if f.challenge && looks_like_challenge(&data) => challenged = true,
                 Ok(data) => {
+                    let data = match &f.member {
+                        Some(m) => zxsn_core::zip::remote::take(&data, m).map_err(|e| format!("{}: {e}. Ctrl+R reads the list again", f.name))?,
+                        None => data,
+                    };
                     // Nothing is written once the copy is stopped.
                     if pg.is_cancelled() {
                         return Err(net_error(f.site, NetError::Stopped));

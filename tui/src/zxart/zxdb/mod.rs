@@ -472,6 +472,7 @@ impl File {
             site: SITE,
             gone: ": not on the ZXDB file servers",
             challenge: true,
+            member: None,
         }
     }
 }

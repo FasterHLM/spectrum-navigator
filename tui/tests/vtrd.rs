@@ -137,10 +137,12 @@ fn open(app: &mut App, name: &str) {
     app.handle(Action::Enter).unwrap();
 }
 
-/// The vtrd.in root on the left panel, through the drive menu (its row is the fourth from the end).
+/// The vtrd.in root on the left panel, through the drive menu (its row is the fifth from the end).
 fn to_root(app: &mut App) {
     app.handle(Action::Drives(Side::Left)).unwrap();
     app.handle(Action::End).unwrap();
+    // sinclairql.net's row is the last.
+    app.handle(Action::Up).unwrap();
     app.handle(Action::Up).unwrap();
     app.handle(Action::Up).unwrap();
     app.handle(Action::Up).unwrap();
@@ -209,11 +211,12 @@ fn drive_menu_has_the_row_and_the_folders() {
     app.handle(Action::Drives(Side::Left)).unwrap();
     let Mode::Drives(m) = &app.mode else { panic!() };
     let rows = &m.rows;
-    assert_eq!(rows[rows.len() - 5], zxsn::drives::Row::ZxArt);
-    assert_eq!(rows[rows.len() - 4], zxsn::drives::Row::Vtrd);
-    assert_eq!(rows[rows.len() - 3], zxsn::drives::Row::Zxaaa);
-    assert_eq!(rows[rows.len() - 2], zxsn::drives::Row::Zxdb);
-    assert_eq!(rows[rows.len() - 1], zxsn::drives::Row::Tosec);
+    assert_eq!(rows[rows.len() - 6], zxsn::drives::Row::ZxArt);
+    assert_eq!(rows[rows.len() - 5], zxsn::drives::Row::Vtrd);
+    assert_eq!(rows[rows.len() - 4], zxsn::drives::Row::Zxaaa);
+    assert_eq!(rows[rows.len() - 3], zxsn::drives::Row::Zxdb);
+    assert_eq!(rows[rows.len() - 2], zxsn::drives::Row::Tosec);
+    assert_eq!(rows[rows.len() - 1], zxsn::drives::Row::QlDist);
     app.handle(Action::Cancel).unwrap();
     to_root(&mut app);
     assert_eq!(title(&app), "vtrd.in/");

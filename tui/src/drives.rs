@@ -67,8 +67,10 @@ pub enum Row {
     Zxaaa,
     /// The ZXDB catalogue (after zxaaa.net's).
     Zxdb,
-    /// The TOSEC catalogue (the last row, after ZXDB's).
+    /// The TOSEC catalogue (after ZXDB's).
     Tosec,
+    /// The sinclairql.net catalogue (the last row).
+    QlDist,
 }
 
 /// The text of the zxart.ee row.
@@ -79,6 +81,8 @@ const VTRD_TEXT: &str = " vtrd.in   TR-DOS software archive ";
 const ZXDB_TEXT: &str = " ZXDB      Spectrum software database ";
 /// The text of the TOSEC row.
 const TOSEC_TEXT: &str = " TOSEC     Sinclair software set ";
+/// The text of the sinclairql.net row.
+const QLDIST_TEXT: &str = " sinclairql.net  Sinclair QL software ";
 /// The text of the zxaaa.net row.
 const ZXAAA_TEXT: &str = " zxaaa.net ZX demo archive ";
 
@@ -106,6 +110,7 @@ impl fmt::Debug for DriveMenu {
                 Row::Vtrd => crate::zxart::vtrd::SITE,
                 Row::Zxdb => crate::zxart::zxdb::SITE,
                 Row::Tosec => crate::zxart::tosec::SITE,
+                Row::QlDist => crate::zxart::qldist::SITE,
                 Row::Zxaaa => crate::zxart::zxaaa::SITE,
             })
             .collect();
@@ -197,6 +202,17 @@ impl DriveMenu {
         self
     }
 
+    /// The menu with the sinclairql.net row after the TOSEC one (call it after [`DriveMenu::with_tosec`]);
+    /// `on`: the panel shows that catalogue.
+    pub fn with_qldist(mut self, on: bool) -> DriveMenu {
+        self.rows.push(Row::QlDist);
+        if on {
+            self.current = Some(self.rows.len() - 1);
+            self.cursor = self.rows.len() - 1;
+        }
+        self
+    }
+
     /// The menu with the zxaaa.net row after the vtrd.in one (call it after [`DriveMenu::with_vtrd`]);
     /// `on`: the panel shows that catalogue.
     pub fn with_zxaaa(mut self, on: bool) -> DriveMenu {
@@ -230,6 +246,10 @@ impl DriveMenu {
         if self.rows.contains(&Row::Tosec) {
             let on = self.current.is_some_and(|i| self.rows.get(i) == Some(&Row::Tosec));
             m = m.with_tosec(on);
+        }
+        if self.rows.contains(&Row::QlDist) {
+            let on = self.current.is_some_and(|i| self.rows.get(i) == Some(&Row::QlDist));
+            m = m.with_qldist(on);
         }
         if let Some(i) = self.rows.get(self.cursor).and_then(|r| m.rows.iter().position(|x| same_row(x, r))) {
             m.cursor = i;
@@ -281,7 +301,7 @@ impl DriveMenu {
         self.rows.iter().position(|r| match r {
             Row::Drive(d) => d.letter() == Some(c),
             Row::Fav { key, .. } => *key == Some(c),
-            Row::Sep | Row::ZxArt | Row::Vtrd | Row::Zxdb | Row::Tosec | Row::Zxaaa => false,
+            Row::Sep | Row::ZxArt | Row::Vtrd | Row::Zxdb | Row::Tosec | Row::Zxaaa | Row::QlDist => false,
         })
     }
 
@@ -295,6 +315,7 @@ impl DriveMenu {
             Row::Zxdb => (truncate(ZXDB_TEXT, w), None),
             Row::Tosec => (truncate(TOSEC_TEXT, w), None),
             Row::Zxaaa => (truncate(ZXAAA_TEXT, w), None),
+            Row::QlDist => (truncate(QLDIST_TEXT, w), None),
             Row::Drive(d) => {
                 let name = if width(&d.name) > c.name { tail(&d.name, c.name) } else { d.name.clone() };
                 let mut s = format!(" {name:<nw$}  {kind:<kw$}", nw = c.name, kind = d.kind, kw = c.kind);
@@ -334,7 +355,8 @@ impl DriveMenu {
         let zxdb = if self.rows.contains(&Row::Zxdb) { width(ZXDB_TEXT) } else { 0 };
         let tosec = if self.rows.contains(&Row::Tosec) { width(TOSEC_TEXT) } else { 0 };
         let zxaaa = if self.rows.contains(&Row::Zxaaa) { width(ZXAAA_TEXT) } else { 0 };
-        drive.max(fav).max(zxart).max(vtrd).max(zxdb).max(tosec).max(zxaaa).max(12)
+        let qldist = if self.rows.contains(&Row::QlDist) { width(QLDIST_TEXT) } else { 0 };
+        drive.max(fav).max(zxart).max(vtrd).max(zxdb).max(tosec).max(zxaaa).max(qldist).max(12)
     }
 
     fn columns(&self) -> Columns {
@@ -379,7 +401,7 @@ fn same_row(a: &Row, b: &Row) -> bool {
     match (a, b) {
         (Row::Drive(x), Row::Drive(y)) => x.path == y.path,
         (Row::Fav { path: x, .. }, Row::Fav { path: y, .. }) => x == y,
-        (Row::ZxArt, Row::ZxArt) | (Row::Vtrd, Row::Vtrd) | (Row::Zxdb, Row::Zxdb) | (Row::Tosec, Row::Tosec) | (Row::Zxaaa, Row::Zxaaa) => true,
+        (Row::ZxArt, Row::ZxArt) | (Row::Vtrd, Row::Vtrd) | (Row::Zxdb, Row::Zxdb) | (Row::Tosec, Row::Tosec) | (Row::Zxaaa, Row::Zxaaa) | (Row::QlDist, Row::QlDist) => true,
         _ => false,
     }
 }

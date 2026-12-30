@@ -248,9 +248,9 @@ pub fn system_proxy_uri(server: &str) -> Option<String> {
 
 /// True if `url` may be asked: zxart.ee ([`crate::zxart::api::allowed_url`]) or
 /// `https://` on vtrd.in (and `www.`; no other host, no port or user tricks), the
-/// catalogues' hosts ([`zxdb_host`], [`tosec_host`], [`zxaaa_host`]).
+/// catalogues' hosts ([`zxdb_host`], [`tosec_host`], [`zxaaa_host`], [`qldist_host`]).
 pub fn allowed_host(url: &str) -> bool {
-    if crate::zxart::api::allowed_url(url) || zxdb_host(url) || tosec_host(url) || zxaaa_host(url) {
+    if crate::zxart::api::allowed_url(url) || zxdb_host(url) || tosec_host(url) || zxaaa_host(url) || qldist_host(url) {
         return true;
     }
     let Some(rest) = url.strip_prefix("https://") else { return false };
@@ -291,6 +291,33 @@ pub fn zxdb_host(url: &str) -> bool {
 /// True if `url` is on zxaaa.net: `https://zxaaa.net/...` only (no `www.`, port, user or `..` step).
 pub fn zxaaa_host(url: &str) -> bool {
     split_https(url).is_some_and(|(host, path)| host == "zxaaa.net" && (path.is_empty() || path.starts_with(['/', '?', '#'])))
+}
+
+/// True if `url` is the zip of sinclairql.net, with a part of it named ([`part_url`]): the
+/// whole of it (3 GB) is never asked for.
+pub fn qldist_host(url: &str) -> bool {
+    split_part(url).is_some_and(|(u, _)| u == super::qldist::URL)
+}
+
+/// What names a part of a file in an address of [`Fetch::get`]: it goes as a `Range` header.
+const PART: &str = "#bytes=";
+
+/// The address of `len` bytes of `url` from `from` on.
+pub fn part_url(url: &str, from: u64, len: u64) -> String {
+    format!("{url}{PART}{from}-{}", from + len.max(1) - 1)
+}
+
+/// The address of the last `len` bytes of `url`.
+pub fn tail_url(url: &str, len: u64) -> String {
+    format!("{url}{PART}-{len}")
+}
+
+/// An address of a part: the file's address and the part (`0-99`, `-100`).
+fn split_part(url: &str) -> Option<(&str, &str)> {
+    let (file, part) = url.split_once(PART)?;
+    let (from, to) = part.split_once('-')?;
+    let digits = |s: &str| s.bytes().all(|b| b.is_ascii_digit());
+    (digits(from) && digits(to) && !to.is_empty()).then_some((file, part))
 }
 
 /// The archive.org item the TOSEC panel reads (the September 2023 set of ZX Spectrum).
@@ -363,7 +390,9 @@ impl Fetch for Http {
                 return Err(NetError::Other("not an address of a site of the catalogues".into()));
             }
             // vtrd.in's lists are `games.php?t=a`: the query stays as it is.
+            let part = split_part(&url).map(|(u, p)| (u.to_string(), format!("bytes={p}")));
             let target = match url.split_once('?') {
+                _ if part.is_some() => part.as_ref().map(|p| safe_url(&p.0)).unwrap_or_default(),
                 // The storage server of archive.org too: `view_archive.php?archive=...&file=...`.
                 Some((path, query)) if path.contains("://vtrd.in/") || path.contains("://www.vtrd.in/") || tosec_host(&url) => {
                     format!("{}?{query}", safe_url(path))
@@ -373,6 +402,9 @@ impl Fetch for Http {
                 _ => safe_url(&url),
             };
             let mut req = self.agent().get(&target);
+            if let Some((_, range)) = &part {
+                req = req.header("range", range);
+            }
             // A zip's listing is made when asked for (half a minute for a large one):
             // the answer's head takes its time, the rest comes at once.
             if tosec_host(&url) && !url.contains("file=") {
@@ -395,7 +427,11 @@ impl Fetch for Http {
             }
         };
         let status = resp.status().as_u16();
-        if status != 200 {
+        let part = split_part(&url).is_some();
+        if part && status == 200 {
+            return Err(NetError::Other("the site does not give parts of the file".into()));
+        }
+        if status != if part { 206 } else { 200 } {
             if matches!(status, 429 | 503) {
                 let retry_after = resp.headers().get("retry-after").and_then(|v| v.to_str().ok()).and_then(|v| v.trim().parse().ok());
                 return Err(NetError::Busy { status, retry_after });
@@ -525,6 +561,18 @@ mod proxy_tests {
             "https://ia800905.us.archive.org/view_archive.php?archive=/27/items/other/Music.zip".to_string(),
             "https://ia800905.us.archive.org/download/x".to_string(),
         ] {
+            assert!(!allowed_host(&bad), "{bad}");
+        }
+    }
+
+    #[test]
+    fn qldist_only_in_parts() {
+        let zip = crate::zxart::qldist::URL;
+        assert_eq!(super::part_url(zip, 10, 5), format!("{zip}#bytes=10-14"));
+        for ok in [super::part_url(zip, 0, 100), super::tail_url(zip, 100)] {
+            assert!(allowed_host(&ok), "{ok}");
+        }
+        for bad in [zip.to_string(), format!("{zip}#bytes="), format!("{zip}#bytes=5-"), format!("{zip}#bytes=0-9,20-30"), "https://sinclairql.net/x.zip#bytes=0-9".into()] {
             assert!(!allowed_host(&bad), "{bad}");
         }
     }

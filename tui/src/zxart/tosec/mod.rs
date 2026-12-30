@@ -93,6 +93,7 @@ impl File {
             site: SITE,
             gone: ": not in the TOSEC set",
             challenge: false,
+            member: None,
         }
     }
 }

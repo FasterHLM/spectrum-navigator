@@ -505,11 +505,12 @@ pub fn title(src: &PanelSource) -> String {
         }
         // `zxart.ee/Games/Action/A/`.
         PanelSource::ZxArt { path, .. } => {
-            // The vtrd.in, ZXDB, TOSEC and zxaaa.net paths start with their own root node, named as the site.
+            // The vtrd.in, ZXDB, TOSEC, zxaaa.net and sinclairql.net paths start with their own root node, named as the site.
             let own = crate::zxart::vtrd::is_vtrd(path)
                 || crate::zxart::zxdb::is_zxdb(path)
                 || crate::zxart::tosec::is_tosec(path)
-                || crate::zxart::zxaaa::is_zxaaa(path);
+                || crate::zxart::zxaaa::is_zxaaa(path)
+                || crate::zxart::qldist::is_qldist(path);
             let mut t = if own { String::new() } else { format!("{}/", crate::zxart::SITE) };
             for n in path {
                 t.push_str(&n.name);

@@ -832,16 +832,17 @@ impl App {
     fn open_drives(&mut self, side: Side) {
         let list = self.drives.get();
         let cur = self.panel(side).pc_dir();
-        let (zx, vt, zd, ts, za) = match &self.panel(side).source {
+        let (zx, vt, zd, ts, za, qd) = match &self.panel(side).source {
             PanelSource::ZxArt { path, .. } => {
+                let qd = crate::zxart::qldist::is_qldist(path);
                 let (vt, zd, ts, za) =
                     (crate::zxart::vtrd::is_vtrd(path), crate::zxart::zxdb::is_zxdb(path), crate::zxart::tosec::is_tosec(path), crate::zxart::zxaaa::is_zxaaa(path));
-                (!vt && !zd && !ts && !za, vt, zd, ts, za)
+                (!vt && !zd && !ts && !za && !qd, vt, zd, ts, za, qd)
             }
-            _ => (false, false, false, false, false),
+            _ => (false, false, false, false, false, false),
         };
         self.mode = Mode::Drives(
-            DriveMenu::build(side, &list, &self.cfg.favorites, &cur).with_zxart(zx).with_vtrd(vt).with_zxaaa(za).with_zxdb(zd).with_tosec(ts),
+            DriveMenu::build(side, &list, &self.cfg.favorites, &cur).with_zxart(zx).with_vtrd(vt).with_zxaaa(za).with_zxdb(zd).with_tosec(ts).with_qldist(qd),
         );
     }
 
@@ -892,6 +893,7 @@ impl App {
             Some(Row::Zxdb) => return self.command(|app| app.open_zxdb(side)),
             Some(Row::Tosec) => return self.command(|app| app.open_tosec(side)),
             Some(Row::Zxaaa) => return self.command(|app| app.open_zxaaa(side)),
+            Some(Row::QlDist) => return self.command(|app| app.open_qldist(side)),
             _ => return Ok(()),
         };
         // The folder the panel shows now: only the menu closes (cursor and marks stay).
@@ -952,6 +954,17 @@ impl App {
     /// Panel `side` shows the zxaaa.net catalogue and gets the focus (the drive menu's row).
     pub(crate) fn open_zxaaa(&mut self, side: Side) -> AppResult {
         crate::zxart::zxaaa::open_root(self, side)?;
+        if side != self.focus {
+            self.other_view = PanelView::Files;
+            self.focus = side;
+        }
+        self.view_focus = false;
+        Ok(())
+    }
+
+    /// Panel `side` shows the sinclairql.net catalogue and gets the focus (the drive menu's row).
+    pub(crate) fn open_qldist(&mut self, side: Side) -> AppResult {
+        crate::zxart::qldist::open_root(self, side)?;
         if side != self.focus {
             self.other_view = PanelView::Files;
             self.focus = side;
@@ -2322,7 +2335,10 @@ impl App {
                                 ),
                                 _ => (false, false, false, false),
                             };
-                            let caption = if vtrd {
+                            let ql = matches!(&self.active().source, PanelSource::ZxArt { path, .. } if crate::zxart::qldist::is_qldist(path));
+                            let caption = if ql {
+                                "Search sinclairql.net"
+                            } else if vtrd {
                                 "Search vtrd.in"
                             } else if zxdb {
                                 "Search ZXDB"

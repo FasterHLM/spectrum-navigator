@@ -20,6 +20,7 @@ mod flat;
 pub mod net;
 pub mod parallel;
 pub mod platform;
+pub mod qldist;
 pub mod tosec;
 pub mod vtrd;
 pub mod zxaaa;
@@ -51,11 +52,12 @@ pub const SITE: &str = "zxart.ee";
 /// Refusal for anything that would change the catalogue.
 pub const READ_ONLY: &str = "zxart.ee is read-only";
 
-/// The refusal for panel source `src` (a catalogue panel): zxart.ee's, vtrd.in's, ZXDB's, TOSEC's or zxaaa.net's.
+/// The refusal for panel source `src` (a catalogue panel): zxart.ee's, vtrd.in's, ZXDB's, TOSEC's, zxaaa.net's or sinclairql.net's.
 pub fn read_only(src: &PanelSource) -> &'static str {
     match src {
         PanelSource::ZxArt { path, .. } if tosec::is_tosec(path) => tosec::READ_ONLY,
         PanelSource::ZxArt { path, .. } if zxaaa::is_zxaaa(path) => zxaaa::READ_ONLY,
+        PanelSource::ZxArt { path, .. } if qldist::is_qldist(path) => qldist::READ_ONLY,
         PanelSource::ZxArt { path, .. } if vtrd::is_vtrd(path) => vtrd::READ_ONLY,
         PanelSource::ZxArt { path, .. } if zxdb::is_zxdb(path) => zxdb::READ_ONLY,
         _ => READ_ONLY,
@@ -196,6 +198,8 @@ pub enum NodeKind {
     Tosec(tosec::Dir),
     /// A folder of the zxaaa.net catalogue ([`zxaaa`]).
     Zxaaa(zxaaa::Dir),
+    /// A folder of the sinclairql.net catalogue ([`qldist`]).
+    QlDist(qldist::Dir),
 }
 
 /// A folder on the panel's path, with the name its row had.
@@ -220,6 +224,8 @@ pub enum RowTarget {
     Tosec(Box<tosec::File>),
     /// A file of the zxaaa.net catalogue (a zip or an image).
     Zxaaa(Box<zxaaa::parse::File>),
+    /// A file of the sinclairql.net catalogue.
+    QlDist(Box<qldist::File>),
 }
 
 /// A row of the panel: its target and the text of its data columns.
@@ -244,6 +250,7 @@ impl Row {
             RowTarget::Zxdb(f) => f.size(),
             RowTarget::Tosec(f) => f.size(),
             RowTarget::Zxaaa(f) => f.size(),
+            RowTarget::QlDist(f) => f.size(),
             RowTarget::Open(_) => None,
         }
     }
@@ -344,6 +351,8 @@ pub struct ZxArt {
     tosec: tosec::State,
     /// What the zxaaa.net panel has read.
     zxaaa: zxaaa::State,
+    /// What the sinclairql.net panel has read.
+    qldist: qldist::State,
     /// The pause between the pages of zxaaa.net (kept by Ctrl+R).
     zxaaa_pace: zxaaa::Pace,
 }
@@ -386,6 +395,7 @@ impl ZxArt {
             zxdb: zxdb::State::default(),
             tosec: tosec::State::default(),
             zxaaa: zxaaa::State::default(),
+            qldist: qldist::State::default(),
             zxaaa_pace: zxaaa::Pace::default(),
         }
     }
@@ -951,6 +961,10 @@ impl ZxArt {
             items.extend(named(self.zxaaa_list(path, pg)?));
             return Ok(items);
         }
+        if qldist::is_qldist(path) {
+            items.extend(named(self.qldist_list(path, pg)?));
+            return Ok(items);
+        }
         let plat = platform_of(path);
         let Some(node) = path.last() else {
             items.extend(named(self.root_rows()));
@@ -983,7 +997,7 @@ impl ZxArt {
                 let node = walk(&files, inner).ok_or("No such folder in the release")?;
                 file_rows(r.id, inner, &node.children)
             }
-            (NodeKind::Vtrd(_) | NodeKind::Zxdb(_) | NodeKind::Tosec(_) | NodeKind::Zxaaa(_), _) => Vec::new(),
+            (NodeKind::Vtrd(_) | NodeKind::Zxdb(_) | NodeKind::Tosec(_) | NodeKind::Zxaaa(_) | NodeKind::QlDist(_), _) => Vec::new(),
         };
         items.extend(named(rows));
         Ok(items)
@@ -1396,7 +1410,7 @@ pub fn cache_copy(p: &Panel) -> bool {
 /// Extensions of the files Enter tries to open as images (others are not downloaded).
 const IMAGE_EXTS: &[&str] = &[
     "trd", "scl", "fdi", "fdd", "tap", "tzx", "dsk", "d80", "d40", "mbd", "mbh", "mgt", "sad", "img", "mdv", "win", "nex",
-    "mdr", "spg", "rom", "dck", "p", "z81", "o", "opd", "kdi", "gz", "z80", "sna", "snx", "szx", "udi", "td0", "hdf", "pzx", "csw", "sp", "slt",
+    "mdr", "spg", "rom", "dck", "p", "z81", "o", "opd", "kdi", "gz", "z80", "sna", "snx", "szx", "udi", "td0", "hdf", "pzx", "csw", "wav", "sp", "slt",
 ];
 
 fn image_ext(name: &str) -> bool {
@@ -1408,7 +1422,7 @@ fn image_ext(name: &str) -> bool {
 /// stays in its folder, read again.
 pub fn open_root(app: &mut App, side: Side) -> AppResult {
     app.zxart.forget_zxart();
-    reopen(app, side, Vec::new(), |p| !vtrd::is_vtrd(p) && !zxdb::is_zxdb(p) && !tosec::is_tosec(p) && !zxaaa::is_zxaaa(p))
+    reopen(app, side, Vec::new(), |p| !vtrd::is_vtrd(p) && !zxdb::is_zxdb(p) && !tosec::is_tosec(p) && !zxaaa::is_zxaaa(p) && !qldist::is_qldist(p))
 }
 
 /// Panel `side` on the catalogue `on` tells: its folder read again (the cursor kept); else
@@ -1438,6 +1452,9 @@ pub fn search(app: &mut App, text: &str) -> AppResult {
     if active_path(app).is_some_and(|(_, p)| zxaaa::is_zxaaa(&p)) {
         return zxaaa::search(app, text);
     }
+    if active_path(app).is_some_and(|(_, p)| qldist::is_qldist(&p)) {
+        return qldist::search(app, text);
+    }
     let text = text.trim();
     if text.is_empty() {
         return Ok(());
@@ -1462,6 +1479,9 @@ pub fn reread(app: &mut App) -> AppResult {
     }
     if tosec::is_tosec(&path) {
         return tosec::reread(app, path);
+    }
+    if qldist::is_qldist(&path) {
+        return qldist::reread(app, path);
     }
     let name = app.active().current().map(|i| i.name.clone());
     if vtrd::is_vtrd(&path) {
@@ -1498,6 +1518,9 @@ pub fn enter(app: &mut App, item: &Item) -> AppResult {
     if zxaaa::is_zxaaa(&path) {
         return zxaaa::enter(app, item, home, path);
     }
+    if qldist::is_qldist(&path) {
+        return qldist::enter(app, item, home, path);
+    }
     let side = app.focus;
     match &item.kind {
         ItemKind::Parent => match path.pop() {
@@ -1509,7 +1532,7 @@ pub fn enter(app: &mut App, item: &Item) -> AppResult {
                 path.push(Node { kind: kind.clone(), name: item.name.clone() });
                 show(app, side, path, None)
             }
-            RowTarget::Vtrd(_) | RowTarget::Zxdb(_) | RowTarget::Tosec(_) | RowTarget::Zxaaa(_) => Ok(()),
+            RowTarget::Vtrd(_) | RowTarget::Zxdb(_) | RowTarget::Tosec(_) | RowTarget::Zxaaa(_) | RowTarget::QlDist(_) => Ok(()),
             RowTarget::File { release, path: inner, size } => {
                 // A zip or an SD image opens read-only (a copy in the cache), of
                 // any size the copy takes.
@@ -1653,6 +1676,9 @@ pub fn file_data(app: &App, item: &Item, fetch: bool) -> Result<Option<(String, 
     if matches!(row.target, RowTarget::Zxaaa(_)) {
         return zxaaa::file_data(app, item, fetch);
     }
+    if matches!(row.target, RowTarget::QlDist(_)) {
+        return qldist::file_data(app, item, fetch);
+    }
     let RowTarget::File { release, path, .. } = &row.target else { return Ok(None) };
     let r = app.zxart.release(*release)?;
     let data = app.zxart.file_bytes(r, path, fetch, &app.progress)?;
@@ -1789,7 +1815,7 @@ impl ZxArt {
                 Some(r) => self.release_lines(r),
                 None => vec![field("Release:", name)],
             },
-            Some(NodeKind::Vtrd(_) | NodeKind::Zxdb(_) | NodeKind::Tosec(_) | NodeKind::Zxaaa(_)) => Vec::new(),
+            Some(NodeKind::Vtrd(_) | NodeKind::Zxdb(_) | NodeKind::Tosec(_) | NodeKind::Zxaaa(_) | NodeKind::QlDist(_)) => Vec::new(),
             Some(NodeKind::Folder { release, .. }) => {
                 let mut out = vec![field("Folder:", name), String::new()];
                 if let Some(r) = self.releases.get(release) {
@@ -1817,6 +1843,9 @@ pub fn info_lines(app: &App, item: &Item) -> Vec<String> {
     if zxaaa::is_zxaaa(&path) {
         return zxaaa::info_lines(app, item);
     }
+    if qldist::is_qldist(&path) {
+        return qldist::info_lines(app, item);
+    }
     match &item.kind {
         ItemKind::Parent => {
             let last = path.last();
@@ -1835,7 +1864,7 @@ pub fn info_lines(app: &App, item: &Item) -> Vec<String> {
                 }
                 out
             }
-            RowTarget::Vtrd(_) | RowTarget::Zxdb(_) | RowTarget::Tosec(_) | RowTarget::Zxaaa(_) => Vec::new(),
+            RowTarget::Vtrd(_) | RowTarget::Zxdb(_) | RowTarget::Tosec(_) | RowTarget::Zxaaa(_) | RowTarget::QlDist(_) => Vec::new(),
         },
         _ => Vec::new(),
     }
@@ -1885,6 +1914,9 @@ pub fn copy(app: &mut App, from: Side, picks: &[PanelPick], to: Side, raw: bool,
     }
     if picks.iter().any(zxaaa::is_pick) {
         return zxaaa::copy(app, from, picks, to, raw, keep);
+    }
+    if picks.iter().any(qldist::is_pick) {
+        return qldist::copy(app, from, picks, to, raw, keep);
     }
     match &app.panel(to).source {
         PanelSource::ZxArt { .. } => return Err(READ_ONLY.into()),
@@ -1967,14 +1999,14 @@ pub fn copy(app: &mut App, from: Side, picks: &[PanelPick], to: Side, raw: bool,
                             let (files, _) = root_files(app.zxart.release(*rid)?);
                             plan_files(*rid, &[], &files, &[top.clone(), pc_safe(&it.name)], &mut plan);
                         }
-                        RowTarget::Open(_) | RowTarget::Vtrd(_) | RowTarget::Zxdb(_) | RowTarget::Tosec(_) | RowTarget::Zxaaa(_) => {}
+                        RowTarget::Open(_) | RowTarget::Vtrd(_) | RowTarget::Zxdb(_) | RowTarget::Tosec(_) | RowTarget::Zxaaa(_) | RowTarget::QlDist(_) => {}
                     }
                 }
                 if plan.len() == before {
                     skipped.push(name.clone());
                 }
             }
-            RowTarget::Open(_) | RowTarget::Vtrd(_) | RowTarget::Zxdb(_) | RowTarget::Tosec(_) | RowTarget::Zxaaa(_) => return Err("Open the category and choose programs, releases or files".into()),
+            RowTarget::Open(_) | RowTarget::Vtrd(_) | RowTarget::Zxdb(_) | RowTarget::Tosec(_) | RowTarget::Zxaaa(_) | RowTarget::QlDist(_) => return Err("Open the category and choose programs, releases or files".into()),
         }
         if plan.len() > before {
             taken.push(name.clone());
@@ -2120,7 +2152,7 @@ impl ZxArt {
                     let (files, _) = root_files(self.release(*rid)?);
                     plan_files(*rid, &[], &files, &dest, &mut plan);
                 }
-                RowTarget::Open(_) | RowTarget::Vtrd(_) | RowTarget::Zxdb(_) | RowTarget::Tosec(_) | RowTarget::Zxaaa(_) => {}
+                RowTarget::Open(_) | RowTarget::Vtrd(_) | RowTarget::Zxdb(_) | RowTarget::Tosec(_) | RowTarget::Zxaaa(_) | RowTarget::QlDist(_) => {}
             }
         }
         Ok(plan)
@@ -2352,6 +2384,9 @@ pub fn copy_all(app: &mut App, from: Side, picks: &[PanelPick], to: Side, keep: 
     }
     if picks.iter().any(zxaaa::is_pick) {
         return zxaaa::copy_all(app, from, picks, to, keep);
+    }
+    if picks.iter().any(qldist::is_pick) {
+        return qldist::copy_all(app, from, picks, to, keep);
     }
     let target = Target::of(app, to)?;
     let plat = panel_platform(app, from);
@@ -2623,7 +2658,7 @@ fn is_paid_row(app: &App, row: &Row) -> bool {
         RowTarget::File { release, .. } | RowTarget::Open(NodeKind::Folder { release, .. }) => *release,
         RowTarget::Open(NodeKind::Release(id)) => *id,
         RowTarget::Open(NodeKind::Program(id)) => return app.zxart.prods.get(id).is_some_and(Prod::paid),
-        RowTarget::Open(_) | RowTarget::Vtrd(_) | RowTarget::Zxdb(_) | RowTarget::Tosec(_) | RowTarget::Zxaaa(_) => return false,
+        RowTarget::Open(_) | RowTarget::Vtrd(_) | RowTarget::Zxdb(_) | RowTarget::Tosec(_) | RowTarget::Zxaaa(_) | RowTarget::QlDist(_) => return false,
     };
     app.zxart.releases.get(&rel).is_some_and(|r| app.zxart.paid(r))
 }

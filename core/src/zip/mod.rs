@@ -6,6 +6,7 @@
 
 mod other;
 mod read;
+pub mod remote;
 mod tar;
 mod write;
 

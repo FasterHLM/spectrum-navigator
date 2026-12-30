@@ -255,7 +255,9 @@ fn go(app: &mut App, name: &str) {
 fn to_root(app: &mut App) {
     app.handle(Action::Drives(Side::Left)).unwrap();
     app.handle(Action::End).unwrap();
-    // The last row is TOSEC, then ZXDB, zxaaa.net, vtrd.in; zxart.ee is the one before them.
+    // sinclairql.net's row is the last.
+    app.handle(Action::Up).unwrap();
+    // Before it: TOSEC, ZXDB, zxaaa.net, vtrd.in; zxart.ee is the one before them.
     for _ in 0..4 {
         app.handle(Action::Up).unwrap();
     }
@@ -285,12 +287,12 @@ fn to_release(app: &mut App) {
 #[test]
 fn drive_menu_opens_the_platforms_and_letter_folders() {
     let Setup { _dirs, mut app, home, site, .. } = setup();
-    // The drive menu ends with the catalogues: zxart.ee, vtrd.in, zxaaa.net, ZXDB, then TOSEC.
+    // The drive menu ends with the catalogues: zxart.ee, vtrd.in, zxaaa.net, ZXDB, TOSEC, sinclairql.net.
     app.handle(Action::Drives(Side::Left)).unwrap();
     let Mode::Drives(m) = &app.mode else { panic!() };
     assert_eq!(
-        m.rows[m.rows.len() - 5..],
-        [zxsn::drives::Row::ZxArt, zxsn::drives::Row::Vtrd, zxsn::drives::Row::Zxaaa, zxsn::drives::Row::Zxdb, zxsn::drives::Row::Tosec]
+        m.rows[m.rows.len() - 6..],
+        [zxsn::drives::Row::ZxArt, zxsn::drives::Row::Vtrd, zxsn::drives::Row::Zxaaa, zxsn::drives::Row::Zxdb, zxsn::drives::Row::Tosec, zxsn::drives::Row::QlDist]
     );
     app.handle(Action::Cancel).unwrap();
     to_root(&mut app);

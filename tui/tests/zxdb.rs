@@ -151,11 +151,13 @@ fn open(app: &mut App, name: &str) {
     app.handle(Action::Enter).unwrap();
 }
 
-/// The drive menu's ZXDB row (TOSEC's and zxaaa.net's follow), up to the question.
+/// The drive menu's ZXDB row (TOSEC's and sinclairql.net's follow), up to the question.
 fn to_question(app: &mut App) {
     app.handle(Action::Drives(Side::Left)).unwrap();
     app.handle(Action::End).unwrap();
-    // The last row is TOSEC.
+    // sinclairql.net's row is the last.
+    app.handle(Action::Up).unwrap();
+    // TOSEC is the one before it.
     app.handle(Action::Up).unwrap();
     let _ = app.handle(Action::Enter);
 }
@@ -164,7 +166,9 @@ fn to_question(app: &mut App) {
 fn open_err(app: &mut App) -> String {
     app.handle(Action::Drives(Side::Left)).unwrap();
     app.handle(Action::End).unwrap();
-    // The last row is TOSEC.
+    // sinclairql.net's row is the last.
+    app.handle(Action::Up).unwrap();
+    // TOSEC is the one before it.
     app.handle(Action::Up).unwrap();
     app.handle(Action::Enter).unwrap_err()
 }
@@ -200,7 +204,7 @@ fn the_database_is_downloaded_once_without_a_question_then_kept() {
     let Setup { dirs, mut app, site, .. } = setup();
     app.handle(Action::Drives(Side::Left)).unwrap();
     let Mode::Drives(m) = &app.mode else { panic!() };
-    assert_eq!(m.rows[m.rows.len() - 3..], [zxsn::drives::Row::Zxaaa, zxsn::drives::Row::Zxdb, zxsn::drives::Row::Tosec]);
+    assert_eq!(m.rows[m.rows.len() - 4..], [zxsn::drives::Row::Zxaaa, zxsn::drives::Row::Zxdb, zxsn::drives::Row::Tosec, zxsn::drives::Row::QlDist]);
     app.handle(Action::Cancel).unwrap();
     // The first opening downloads at once: no question, one download, the root.
     to_question(&mut app);

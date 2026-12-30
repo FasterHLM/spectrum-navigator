@@ -545,7 +545,7 @@ pub fn enter(app: &mut App, item: &Item, home: PathBuf, mut path: Vec<Node>) -> 
                 super::sync(app);
                 Ok(())
             }
-            RowTarget::File { .. } | RowTarget::Zxdb(_) | RowTarget::Tosec(_) | RowTarget::Zxaaa(_) => Ok(()),
+            RowTarget::File { .. } | RowTarget::Zxdb(_) | RowTarget::Tosec(_) | RowTarget::Zxaaa(_) | RowTarget::QlDist(_) => Ok(()),
         },
         _ => Ok(()),
     }

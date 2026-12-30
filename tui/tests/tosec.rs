@@ -233,10 +233,11 @@ fn size(app: &App, name: &str) -> Option<u64> {
     }
 }
 
-/// The drive menu's TOSEC row (the one before the last: zxaaa.net's follows), opened.
+/// The drive menu's TOSEC row (the one before the last: sinclairql.net's follows), opened.
 fn to_root_result(app: &mut App) -> Result<(), String> {
     app.handle(Action::Drives(Side::Left)).unwrap();
     app.handle(Action::End).unwrap();
+    app.handle(Action::Up).unwrap();
     app.handle(Action::Enter)
 }
 
@@ -315,11 +316,11 @@ fn the_fixture_rows_become_the_urls_the_panel_asks() {
 // ------------------------------------------------------------------ the panel
 
 #[test]
-fn the_row_is_the_last_and_the_first_opening_reads_the_categories_without_a_question() {
+fn the_row_is_in_the_menu_and_the_first_opening_reads_the_categories_without_a_question() {
     let Setup { dirs, mut app, site, .. } = setup();
     app.handle(Action::Drives(Side::Left)).unwrap();
     let Mode::Drives(m) = &app.mode else { panic!() };
-    assert_eq!(m.rows.last(), Some(&zxsn::drives::Row::Tosec));
+    assert_eq!(m.rows[m.rows.len() - 2..], [zxsn::drives::Row::Tosec, zxsn::drives::Row::QlDist]);
     app.handle(Action::Cancel).unwrap();
     to_root(&mut app);
     assert_eq!(site.asked(), [files_url()]);

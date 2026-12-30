@@ -149,7 +149,7 @@ fn both_versions_and_packings_open() {
         assert!(may_be_image(&bytes[..64], ""));
         let t = open(&bytes);
         assert_eq!(raws(&t), blocks(300));
-        let c = t.csw.unwrap();
+        let c = t.rec.unwrap();
         assert_eq!((c.rate, c.pulses, c.cut), (44100, p.len(), false));
     }
 }
@@ -201,7 +201,8 @@ fn a_turbo_block_stays_as_its_pulses() {
 
 #[test]
 fn a_signal_with_no_rom_block_is_one_row() {
-    let turbo: Vec<u8> = (0..100).collect();
+    // Its checksum is wrong: nothing says the bits were read right.
+    let turbo: Vec<u8> = (0..101).collect();
     let mut s = Signal::default();
     s.block(&turbo, 3000, (450.0, 900.0));
     let t = open(&v2(&s.samples(44100, 1.0, 0.0), 44100, true, b""));
@@ -251,7 +252,7 @@ fn damaged_files() {
     let whole = v2(&p, 44100, true, b"");
     // Cut in the packed data: what came before it, noted.
     let t = open(&whole[..whole.len() - whole.len() / 8]);
-    assert!(t.csw.as_ref().unwrap().cut);
+    assert!(t.rec.as_ref().unwrap().cut);
     assert_eq!(raws(&t)[0], blocks(300)[0]);
     // Every shorter file is read or refused, never a panic.
     for n in 0..0x40 {
@@ -267,6 +268,32 @@ fn damaged_files() {
     // Zero and huge pulses.
     for p in [vec![0u32; 5000], vec![u32::MAX; 5000]] {
         assert_eq!(open(&v2(&p, 44100, false, b"")).blocks.len(), 1);
+    }
+}
+
+#[test]
+fn turbo_files_are_files() {
+    let b = blocks(700);
+    let speed = (470.0, 800.0);
+    let mut s = Signal::default();
+    s.block(&b[0], 4835, speed).silence(1000.0).block(&b[1], 2415, speed).silence(1000.0);
+    // Data that no header names is a turbo row.
+    s.block(&b[1], 2415, speed).silence(1000.0);
+    for (rate, faster) in [(32000, 1.0), (44100, 0.97), (44100, 1.03)] {
+        let bytes = v2(&s.samples(rate, faster, 100.0), rate, true, b"");
+        let t = open(&bytes);
+        assert_eq!(t.blocks.iter().map(|b| b.id).collect::<Vec<_>>(), [0x11, 0x11, 0x11], "{rate} {faster}");
+        assert_eq!(&t.blocks[0].body[0x12..], b[0]);
+        assert_eq!(&t.blocks[1].body[0x12..], b[1]);
+        let word = |i: usize| f64::from(u16::from_le_bytes([t.blocks[1].body[i], t.blocks[1].body[i + 1]]));
+        assert!((word(0) - 2168.0).abs() < 3.0 && (word(6) - 470.0).abs() < 15.0 && (word(8) - 800.0).abs() < 20.0, "{} {} {}", word(0), word(6), word(8));
+        assert!((word(10) - 2415.0).abs() < 4.0, "{}", word(10));
+        let e = t.entries();
+        assert_eq!((e[0].name.as_str(), e[0].kind, e[1].name.as_str(), e[2].name.as_str()), ("screen", 'B', "Turbo data", "Turbo"));
+        // As a file into a TAP, from the header or the data.
+        let tap = Image::Tap(Tap::default());
+        let files = import_bytes_unpacking("a.csw", &bytes, &tap, 255, &CopyCfg::default(), true).unwrap();
+        assert!(matches!(&files[0], Transfer::Zx(f) if f.name.starts_with(b"screen") && f.start == 32768 && f.length == 700), "{files:?}");
     }
 }
 

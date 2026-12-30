@@ -398,7 +398,7 @@ fn tzx_to_tzx_is_byte_exact() {
     let blocks = vec![hdr.clone(), data.clone(), turbo(), jump(), lone_hdr.clone()];
     let src = Image::from_bytes(Tzx { blocks, ..Tzx::new() }.to_bytes(), "tzx").unwrap();
     let text = TzxBlock { id: 0x30, body: vec![2, b'h', b'i'] };
-    let mut dst = Image::from_bytes(Tzx { major: 1, minor: 13, blocks: vec![text.clone()], csw: None }.to_bytes(), "tzx").unwrap();
+    let mut dst = Image::from_bytes(Tzx { major: 1, minor: 13, blocks: vec![text.clone()], rec: None }.to_bytes(), "tzx").unwrap();
     copy_to(&src, &[0, 1, 2, 3, 4], &mut dst);
     // The jump is skipped; the rest arrive exactly as they were.
     let again = Image::from_bytes(dst.to_bytes(), "tzx").unwrap();

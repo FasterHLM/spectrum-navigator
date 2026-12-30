@@ -5,7 +5,7 @@
 //! the others are shown by label and kept byte for byte.
 
 use crate::tap::{file_blocks, load_block, num, tap_entry, TapBlock, TapEntry};
-use crate::csw::CswInfo;
+use crate::pulses::Recording;
 use crate::{Error, Result, ZxFile};
 
 pub(crate) const SIGNATURE: &[u8; 8] = b"ZXTape!\x1A";
@@ -27,8 +27,8 @@ pub struct Tzx {
     pub major: u8,
     pub minor: u8,
     pub blocks: Vec<TzxBlock>,
-    /// The CSW file the blocks were found in ([`crate::csw`]): such a tape is never written.
-    pub csw: Option<CswInfo>,
+    /// The recording (CSW, WAV) the blocks were found in ([`crate::pulses`]): such a tape is never written.
+    pub rec: Option<Recording>,
 }
 
 impl Default for Tzx {
@@ -160,6 +160,14 @@ impl TzxBlock {
         TapBlock::from_raw(self.body.get(4..)?).ok()
     }
 
+    /// The block in a turbo speed block, when all of its last byte is used.
+    fn turbo_block(&self) -> Option<TapBlock> {
+        if self.id != 0x11 || self.body.get(0x0C) != Some(&8) {
+            return None;
+        }
+        TapBlock::from_raw(self.body.get(0x12..)?).ok().filter(|b| !b.bad_checksum())
+    }
+
     fn standard(b: &TapBlock, pause: u16) -> TzxBlock {
         let raw = b.to_raw();
         let mut body = Vec::with_capacity(raw.len() + 4);
@@ -173,7 +181,7 @@ impl TzxBlock {
 impl Tzx {
     /// Empty tape, version 1.20.
     pub fn new() -> Tzx {
-        Tzx { major: 1, minor: 20, blocks: Vec::new(), csw: None }
+        Tzx { major: 1, minor: 20, blocks: Vec::new(), rec: None }
     }
 
     pub fn parse(bytes: &[u8]) -> Result<Tzx> {
@@ -194,7 +202,7 @@ impl Tzx {
             blocks.push(TzxBlock { id, body: rest[..len].to_vec() });
             pos += 1 + len;
         }
-        Ok(Tzx { major: bytes[8], minor: bytes[9], blocks, csw: None })
+        Ok(Tzx { major: bytes[8], minor: bytes[9], blocks, rec: None })
     }
 
     pub fn to_bytes(&self) -> Vec<u8> {
@@ -208,11 +216,51 @@ impl Tzx {
         out
     }
 
+    /// The blocks that are parts of files: the standard ones, and a turbo header or the
+    /// data of the length it gives, right after it. `None`: any other.
+    fn tap_blocks(&self) -> Vec<Option<TapBlock>> {
+        let mut out: Vec<Option<TapBlock>> = Vec::with_capacity(self.blocks.len());
+        for (i, b) in self.blocks.iter().enumerate() {
+            let t = b.tap_block().or_else(|| {
+                b.turbo_block().filter(|t| {
+                    let len = |h: &Option<TapBlock>| h.as_ref().and_then(TapBlock::header).map(|h| usize::from(h.data_len));
+                    let header = t.header().is_some_and(|h| h.typ < 4);
+                    header || (t.flag != 0 && i > 0 && len(&out[i - 1]) == Some(t.data.len()))
+                })
+            });
+            out.push(t);
+        }
+        out
+    }
+
+    /// True if block `idx` is a part of a file (see [`Tzx::entries`]): it is copied as one.
+    pub fn is_file_block(&self, idx: usize) -> bool {
+        match self.blocks.get(idx).map(|b| b.id) {
+            Some(0x10) => true,
+            Some(0x11) => self.tap_blocks()[idx].is_some(),
+            _ => false,
+        }
+    }
+
+    /// Bytes in the blocks whose checksum is right and in those where it is wrong.
+    pub(crate) fn data_score(&self) -> (usize, usize) {
+        let blocks = self.blocks.iter().filter_map(|b| b.tap_block().or_else(|| b.turbo_block()));
+        blocks.fold((0, 0), |(good, bad), b| if b.bad_checksum() { (good, bad + b.data.len() + 1) } else { (good + b.data.len() + 1, bad) })
+    }
+
+    /// The rows: files as in a TAP (the data of a turbo one is `Turbo data`), other blocks by their kind.
     pub fn entries(&self) -> Vec<TapEntry> {
         self.blocks
             .iter()
-            .map(|b| match b.tap_block() {
-                Some(t) => tap_entry(&t),
+            .zip(self.tap_blocks())
+            .map(|(b, t)| match t {
+                Some(t) => {
+                    let mut e = tap_entry(&t);
+                    if b.id == 0x11 && !e.is_header {
+                        e.name = "Turbo data".into();
+                    }
+                    e
+                }
                 None => TapEntry {
                     name: block_label(b.id).to_string(),
                     is_header: false,
@@ -226,21 +274,21 @@ impl Tzx {
             .collect()
     }
 
-    /// Loads a standard speed block as [`crate::tap::Tap::load`]; a non-standard
+    /// Loads a file block (see [`Tzx::entries`]) as [`crate::tap::Tap::load`]; any other
     /// block before it counts as "not a header".
     pub fn load(&self, idx: usize, hobeta_start_addr: u16) -> Result<ZxFile> {
         let b = self.blocks.get(idx).ok_or_else(|| fmt("no such block"))?;
-        if b.tap_block().is_none() {
+        let std = self.tap_blocks();
+        if b.tap_block().is_none() && std[idx].is_none() {
             return Err(fmt("not a standard block"));
         }
-        let std: Vec<Option<TapBlock>> = self.blocks.iter().map(TzxBlock::tap_block).collect();
         let refs: Vec<Option<&TapBlock>> = std.iter().map(Option::as_ref).collect();
         load_block(&refs, idx, hobeta_start_addr)
     }
 
-    /// Read from a CSW file: never written.
+    /// Read from a recording (CSW, WAV): never written.
     pub fn read_only(&self) -> bool {
-        self.csw.is_some()
+        self.rec.is_some()
     }
 
     fn writable(&self) -> Result<()> {
@@ -262,12 +310,17 @@ impl Tzx {
         self.blocks.push(b);
     }
 
-    /// Renames a standard header block, keeping its pause.
+    /// Renames a header block, standard or turbo, keeping its pause and speed.
     pub fn rename(&mut self, idx: usize, name: &[u8]) -> Result<()> {
         self.writable()?;
         let b = self.blocks.get_mut(idx).ok_or_else(|| fmt("no such block"))?;
-        let mut t = b.tap_block().ok_or_else(|| fmt("not a header block"))?;
+        let mut t = b.tap_block().or_else(|| b.turbo_block()).ok_or_else(|| fmt("not a header block"))?;
         t.rename_header(name)?;
+        if b.id == 0x11 {
+            b.body.truncate(0x12);
+            b.body.extend_from_slice(&t.to_raw());
+            return Ok(());
+        }
         let pause = u16::from_le_bytes([b.body[0], b.body[1]]);
         *b = TzxBlock::standard(&t, pause);
         Ok(())

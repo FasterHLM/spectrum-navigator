@@ -25,7 +25,7 @@ use crate::mdr::{self, Mdr, MdrEntry, MdrFile};
 use crate::mgt::{self, Mgt, MgtEntry, MgtFile};
 use crate::nex::{self, Nex};
 use crate::opus::{Opus, OpusEntry, OpusFile};
-use crate::csw;
+use crate::{csw, wav};
 use crate::pzx::{Pzx, SIGNATURE as PZX_SIGNATURE};
 use crate::plus3::{name83, Plus3Entry, Plus3File, Plus3Fs, Plus3Header};
 use crate::qdos::{self, QdosEntry, QdosFile, QlMedium, QlWin};
@@ -57,7 +57,7 @@ pub enum Image {
     Scl(Scl),
     Tap(Tap),
     Dsk(Plus3Fs),
-    /// A TZX tape, or a CSW one (read only, see [`crate::csw`]).
+    /// A TZX tape, or a CSW or WAV recording of one (read only, see [`crate::pulses`]).
     Tzx(Tzx),
     /// A PZX tape (Perfect ZX Tape): rows as in TAP and TZX.
     Pzx(Pzx),
@@ -735,7 +735,8 @@ impl Image {
     /// Files larger than [`MAX_IMAGE_BYTES`] are refused with `TooLarge` without being
     /// read, except a BS-DOS hard disk (extension `mbh`, or whole 2 MiB slots with a
     /// disk in the first), which is opened slot by slot ([`BsdosView::open_file`]),
-    /// and a QLWA hard disk (`QLWA` first), read where it lies ([`QlWin::open_file`]).
+    /// a QLWA hard disk (`QLWA` first), read where it lies ([`QlWin::open_file`]), and a
+    /// WAV recording up to [`wav::MAX_WAV`].
     pub fn open(path: &Path) -> Result<Image> {
         let ext = path.extension().and_then(|e| e.to_str()).unwrap_or("");
         if std::fs::metadata(path)?.len() > MAX_IMAGE_BYTES {
@@ -747,6 +748,10 @@ impl Image {
             }
             if is_hdf_file(path) {
                 return open_hdf_file(path);
+            }
+            // Sound is large: a tape in it is not.
+            if std::fs::metadata(path)?.len() <= wav::MAX_WAV && ext.eq_ignore_ascii_case("wav") {
+                return wav::parse(&std::fs::read(path)?).map(Image::Tzx);
             }
             return Err(Error::TooLarge);
         }
@@ -767,7 +772,7 @@ impl Image {
     /// boot sector with a matching size, or extension `d80`/`d40`), BS-DOS (a
     /// sane boot sector with a matching size or whole 2 MiB slots, or extension
     /// `mbd`/`mbh`), MGT by extension `mgt` (also `dsk`/`sad` of 819200 bytes
-    /// without a TR-DOS sector 9), TZX, CSW, TAP (only for extension `tap`), a ZX Microdrive
+    /// without a TR-DOS sector 9), TZX, CSW, WAV with tape blocks in it, TAP (only for extension `tap`), a ZX Microdrive
     /// cartridge (see [`mdr::is_mdr`], or extension `mdr`),
     /// MGT by content (819200 bytes, a sane directory, no TR-DOS sector 9), TRD.
     /// A signature that fails to parse falls
@@ -836,6 +841,8 @@ impl Image {
             Some(Tzx::parse(&bytes).map(Image::Tzx))
         } else if csw::is_csw(&bytes) {
             Some(csw::parse(&bytes).map(Image::Tzx))
+        } else if wav::is_wav(&bytes) {
+            Some(wav::parse(&bytes).map(Image::Tzx))
         } else if bytes.starts_with(PZX_SIGNATURE) {
             Some(Pzx::parse(&bytes).map(Image::Pzx))
         } else if ext_hint.eq_ignore_ascii_case("tap") {
@@ -1103,7 +1110,7 @@ impl Image {
             Image::Kdi(k) => Ok(Transfer::Opus(k.load(idx)?)),
             Image::Tzx(t) => {
                 let b = t.blocks.get(idx).ok_or_else(|| Error::Format("no such block".into()))?;
-                if b.id != 0x10 {
+                if !t.is_file_block(idx) {
                     return Ok(Transfer::Raw(b.clone()));
                 }
                 match t.load(idx, cfg.hobeta_start_addr) {
@@ -1623,7 +1630,7 @@ impl Image {
     }
 
     /// A QL hard disk (QXL.WIN) the opening check did not find whole is never written,
-    /// nor a tape read from a CSW (its bytes would become a TZX).
+    /// nor a tape read from a recording (its bytes would become a TZX).
     fn writable(&self) -> Result<()> {
         if matches!(self, Image::Qdos(q) if q.is_win() && q.read_only()) || matches!(self, Image::Tzx(t) if t.read_only()) {
             return Err(Error::ReadOnly);

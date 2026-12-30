@@ -121,7 +121,7 @@ pub struct Found {
 
 /// Extensions of the files a search opens as images (`in_images`).
 const IMAGE_EXTS: &[&str] = &[
-    "trd", "scl", "fdi", "fdd", "tap", "tzx", "dsk", "d80", "d40", "mbd", "mbh", "mgt", "sad", "img", "mdv", "win", "mdr", "opd", "kdi", "udi", "td0", "hdf", "pzx", "csw", "sp", "slt",
+    "trd", "scl", "fdi", "fdd", "tap", "tzx", "dsk", "d80", "d40", "mbd", "mbh", "mgt", "sad", "img", "mdv", "win", "mdr", "opd", "kdi", "udi", "td0", "hdf", "pzx", "csw", "wav", "sp", "slt",
 ];
 
 /// Folders inside an image the search goes down (cycles are cut by a visited list too).

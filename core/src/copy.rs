@@ -16,7 +16,7 @@ use crate::plus3::header::{self as p3header, HEADER_LEN};
 use crate::plus3::{Plus3File, Plus3Header};
 use crate::qdos::{self, QdosFile};
 use crate::transfer::Transfer;
-use crate::csw;
+use crate::{csw, wav};
 use crate::pzx::{Pzx, SIGNATURE as PZX_SIGNATURE};
 use crate::tzx::{block_label, is_flow_control, Tzx, SIGNATURE as TZX_SIGNATURE};
 use crate::zx81;
@@ -402,7 +402,7 @@ pub fn import_pc_transfer(path: &Path, target: &Image, block_sectors: u8, cfg: &
 /// File `name` (no directory) holding `data` as transfers for `target`. MDOS:
 /// one `Mdos` (see the private `import_mdos`). DSK:
 /// one `Plus3` (see the private `import_plus3`). TZX: a TZX file gives all
-/// its blocks except glue as `Raw`, a CSW file the blocks found in it; anything else is cut as for TAP. Other
+/// its blocks except glue as `Raw`, a CSW or WAV recording the blocks found in it; anything else is cut as for TAP. Other
 /// targets: pieces as [`import_pc`] makes them. A ZX81 `.p` (sane system
 /// variables, see [`zx81::sysvars`]) goes as code at 16393, where it sat in
 /// the ZX81's memory, instead of `hobeta_start_addr`.
@@ -432,12 +432,9 @@ pub fn import_bytes_transfer(
             let tape = Tzx::parse(data)?;
             Ok(tape.blocks.into_iter().filter(|b| b.id != TZX_GLUE).map(Transfer::Raw).collect())
         }
-        // A CSW: its ROM blocks and the rest of its signal, as they are.
-        Image::Tzx(_) if csw::is_csw(data) => {
-            if data.len() as u64 > MAX_IMAGE_BYTES {
-                return Err(Error::TooLarge);
-            }
-            Ok(csw::parse(data)?.blocks.into_iter().map(Transfer::Raw).collect())
+        // A recording: the blocks found in it and the rest of its signal, as they are.
+        Image::Tzx(_) if recording(data).is_some() => {
+            Ok(recording(data).into_iter().flat_map(|t| t.blocks).map(Transfer::Raw).collect())
         }
         Image::Pzx(_) if data.starts_with(PZX_SIGNATURE) => {
             if data.len() as u64 > MAX_IMAGE_BYTES {
@@ -452,8 +449,20 @@ pub fn import_bytes_transfer(
     }
 }
 
+/// The tape in a recording (CSW, or a WAV with tape blocks in it).
+fn recording(data: &[u8]) -> Option<Tzx> {
+    if data.len() as u64 > MAX_IMAGE_BYTES {
+        return None;
+    }
+    match () {
+        _ if csw::is_csw(data) => csw::parse(data).ok(),
+        _ if wav::is_wav(data) => wav::parse(data).ok(),
+        _ => None,
+    }
+}
+
 /// Extensions of image files whose files F5 copies into another image one by one.
-const UNPACK_EXTS: [&str; 18] = ["scl", "tap", "tzx", "pzx", "csw", "trd", "fdi", "fdd", "udi", "td0", "dsk", "d80", "d40", "mbd", "mgt", "sad", "mdr", "kdi"];
+const UNPACK_EXTS: [&str; 19] = ["scl", "tap", "tzx", "pzx", "csw", "wav", "trd", "fdi", "fdd", "udi", "td0", "dsk", "d80", "d40", "mbd", "mgt", "sad", "mdr", "kdi"];
 
 /// Whether `name` has the extension of an image kind F5 takes apart.
 pub fn is_unpack_name(name: &str) -> bool {
@@ -485,7 +494,7 @@ fn unpack_image(name: &str, data: &[u8], target: &Image) -> Option<Image> {
             _ => None,
         },
         Image::Qdos(_) => None,
-        Image::Tzx(_) if data.starts_with(TZX_SIGNATURE) || csw::is_csw(data) => None,
+        Image::Tzx(_) if data.starts_with(TZX_SIGNATURE) || recording(data).is_some() => None,
         Image::Pzx(_) if data.starts_with(PZX_SIGNATURE) => None,
         _ => image_in_file(name, data),
     }

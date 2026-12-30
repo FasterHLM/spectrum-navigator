@@ -68,6 +68,7 @@ pub fn may_be_image(head: &[u8], ext_hint: &str) -> bool {
         || crate::zxprog::is_prog(head, ext_hint)
         || head.starts_with(crate::pzx::SIGNATURE)
         || crate::csw::is_csw(head)
+        || crate::wav::is_wav(head)
         || head.starts_with(b"UDI!")
         || crate::disk::td0::is_td0(head, ext_hint)
         || crate::cart::is_if2(head.len(), ext_hint)
@@ -150,9 +151,9 @@ pub fn image_summary(img: &Image) -> Vec<String> {
             Some(why) => format!("TAP tape, {}, read-only ({why})", plural(entries.len(), "block")),
             None => format!("TAP tape, {}", plural(entries.len(), "block")),
         }),
-        Image::Tzx(Tzx { csw: Some(c), .. }) => {
+        Image::Tzx(Tzx { rec: Some(c), .. }) => {
             let cut = if c.cut { ", cut short" } else { "" };
-            out.push(format!("CSW {}.{:02} tape, {}, read-only{cut}", c.major, c.minor, plural(entries.len(), "block")));
+            out.push(format!("{} tape, {}, read-only{cut}", c.format, plural(entries.len(), "block")));
         }
         Image::Tzx(t) => out.push(format!("TZX {}.{:02} tape, {}", t.major, t.minor, plural(entries.len(), "block"))),
         Image::Pzx(t) => {
@@ -696,10 +697,10 @@ pub fn image_info(img: &Image) -> ImageInfo {
                 ro = Some(t.flaw);
             }
         }
-        Image::Tzx(Tzx { csw: Some(c), blocks, .. }) => {
+        Image::Tzx(t @ Tzx { rec: Some(c), .. }) => {
             out.title = "Tape Info".into();
-            out.format = format!("CSW {}.{:02}", c.major, c.minor);
-            let raw = blocks.iter().filter(|b| b.id != 0x10).count();
+            out.format = c.format.clone();
+            let raw = t.blocks.iter().filter(|b| b.id == 0x18).count();
             out.groups.push(group("Blocks", vec![row("Total", entries.len()), row("Not recognized", raw), row("Bytes", kb(bytes))]));
             let length = format!("{}:{:02}", c.seconds / 60, c.seconds % 60);
             out.groups.push(group("Signal", vec![row("Length", length), row("Sample rate", c.rate), row("Pulses", num(c.pulses as u32))]));

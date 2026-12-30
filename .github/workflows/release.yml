@@ -347,10 +347,21 @@ jobs:
         with:
           files: dist/*
           body: |
-            Spectrum Navigator (sn) — двухпанельный файловый менеджер для образов Sinclair и совместимых компьютеров. Развитие [ZX Spectrum Navigator](https://zxsn.ru) (RomanRom2).
+            Spectrum Navigator (sn) is a two-panel file manager for images of Sinclair and compatible computers, based on [ZX Spectrum Navigator](https://zxsn.ru) by RomanRom2.
 
-            - **Windows:** `.zip` с `sn.exe`, `sn.toml`, руководством `read_me`, обзором форматов `formats` и их описанием `formats-spec` на 7 языках (ru, en, es, it, sk, cz, pl). Перед распаковкой снимите блокировку архива (Свойства → Разблокировать).
-            - **Linux:** `.deb` или `.tar.gz` с теми же документами; Ubuntu 22.04 / Debian 12 и новее.
-            - **macOS (Apple Silicon):** `.dmg`, macOS 11 и новее. Перетащите «Spectrum Navigator» в «Программы»; программа подписана без сертификата Apple, поэтому скачанный образ macOS пропускает через Gatekeeper только вручную: при первом запуске разрешите её в «Системные настройки» → «Конфиденциальность и безопасность» → «Всё равно открыть» (подробно — «Установка - Install.txt» в образе).
+            ## New in 2.1
 
-            Описание каждого поддерживаемого формата: [docs/formats.ru.md](https://github.com/FasterHLM/spectrum-navigator/blob/main/docs/formats.ru.md).
+            - **CSW tapes** (versions 1 and 2), read-only: the blocks are found in the pulses and shown as files.
+            - **WAV tape recordings**, read-only: PCM and float, up to 128 MB.
+            - **Turbo blocks:** files saved by turbo loaders that use the ROM's pilot tone are shown and copied as files (CSW, WAV and TZX).
+            - **sinclairql.net catalogue:** 223 games and over 1200 program archives for the Sinclair QL. Only the files you open or copy are downloaded.
+            - **zxart.ee:** a repeated copy no longer writes again the files that are already there.
+            - The program is under the MIT license; every package holds the license text.
+
+            ## Downloads
+
+            - **Windows:** `.zip` with `sn.exe`, `sn.toml`, the guide `read_me` and the format descriptions `formats` and `formats-spec` in 7 languages (ru, en, es, it, sk, cz, pl). Unblock the archive before unpacking (Properties → Unblock).
+            - **Linux:** `.deb` or `.tar.gz` with the same documents; Ubuntu 22.04 / Debian 12 and later.
+            - **macOS (Apple Silicon):** `.dmg`, macOS 11 and later. Drag "Spectrum Navigator" onto Applications. The app is signed without an Apple certificate, so Gatekeeper lets it through only by hand: at the first start allow it in System Settings → Privacy & Security → Open Anyway (details are in "Установка - Install.txt" in the image).
+
+            Every supported format is described in [docs/formats.en.md](https://github.com/FasterHLM/spectrum-navigator/blob/main/docs/formats.en.md).

@@ -297,7 +297,7 @@ fn menu_has_about() {
     assert!(text.contains("Copyright © 2026 Faster") && text.contains("[ OK ]"));
     app.handle(Action::Enter).unwrap();
     assert_eq!(app.mode, Mode::Normal);
-    assert_eq!(help::version(), "2.0");
+    assert_eq!(help::version(), "2.1");
 }
 
 // ---------------------------------------------------------------- help topics

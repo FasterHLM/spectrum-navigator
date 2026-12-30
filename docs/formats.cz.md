@@ -25,6 +25,7 @@ Bajtová stavba každého formátu (hlavičky, adresáře, kontrolní součty) j
 | [TZX](#tzx) | páska | ✅ | ✅ | ✅ |
 | [PZX](#pzx) | páska (Perfect ZX Tape) | ✅ | ✅ | ✅ |
 | [CSW](#csw) | páska (Compressed Square Wave) | ✅ | — | — |
+| [WAV](#wav) | páska (zvuková nahrávka) | ✅ | — | — |
 | [MDR](#mdr) | ZX Microdrive | ✅ | ✅ | ✅ |
 | [DSK](#dsk) | +3DOS, CPC | ✅ | ✅ | ✅ |
 | [D80, D40](#d80-d40) | Didaktik MDOS | ✅ | ✅ | ✅ |
@@ -127,6 +128,7 @@ SN zobrazuje bloky s jejich hlavičkami: název, typ, start, délka. Čtení, z�
 
 Přesná kopie kazety: signatura `ZXTape!` + `#1A`, verze, poté bloky s jednobajtovým identifikátorem.
 - Standardní bloky (`#10`) fungují jako v TAP.
+- Soubor v turbo blocích (`#11`: hlavička ROM a data délky, kterou udává) se zobrazí jako běžný soubor, jeho data jako řádek `Turbo data`: F3, F5 a přejmenování fungují jako v TAP.
 - Ostatní (turbo, pauza, text atd.) se kopírují jen do jiného TZX, na PC — jako TZX z jednoho bloku.
 - Řídicí bloky (skupina, skok, cyklus, volání, výběr) se nekopírují.
 
@@ -145,9 +147,18 @@ Páska Perfect ZX Tape (Patrik Rak, verze 1.0): bloky ze čtyř písmen značky,
 
 Páska zaznamenaná jako délky impulzů (Compressed Square Wave, Ramsoft, verze 1 a 2; komprese RLE a Z-RLE).
 - SN najde v impulzech bloky uložené z ROM a zobrazí je jako řádky, stejně jako v TZX: hlavička s názvem, typem, začátkem a délkou, potom data. Rychlost magnetofonu se může lišit od běžné. F3 a F5 fungují jako v TAP.
-- Zbytek signálu (turbo zavaděče, ochrany, poškozená místa) je řádek `CSW`. Kopíruje se jen do TZX, jako blok `#18` se stejnými impulzy, na PC jako TZX s jedním blokem.
+- Blok turbo zavaděče s pilotem ROM a správným kontrolním součtem se stane turbo blokem TZX (`#11`). Zbytek signálu (jiné zavaděče, ochrany, poškozená místa) je řádek `CSW`. Kopíruje se jen do TZX, jako blok `#18` se stejnými impulzy, na PC jako TZX s jedním blokem.
 - Ticho mezi bloky se jako řádek nezobrazuje: stane se pauzou předchozího bloku.
 - Soubor CSW z PC se kopíruje do TZX blok po bloku, do jiných obrazů jako soubory.
+
+Pouze pro čtení.
+
+### WAV
+
+Zvuková nahrávka pásky: PCM 8, 16, 24 a 32 bitů nebo float 32 bitů, od 8000 Hz, do 128 MB.
+- SN převede zvuk na impulzy a hledá v nich bloky jako v CSW: řádky, F3, F5 a kopírování jsou stejné. Brum, posunutá nula, tichá nahrávka a nepřesná rychlost nevadí; silné zkreslení a výpadky dají blok s nesprávným kontrolním součtem.
+- Ze stereo nahrávky se bere kanál, který se čte lépe.
+- WAV bez jediného bloku pásky zůstává běžným souborem. Pásky ZX81 a jiných počítačů se nerozpoznají.
 
 Pouze pro čtení.
 

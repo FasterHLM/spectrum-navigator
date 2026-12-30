@@ -16,6 +16,7 @@
   - [TZX](#tzx)
   - [PZX](#pzx)
   - [CSW](#csw)
+  - [WAV](#wav)
 - [Dyski innych systemów](#dyski-innych-systemów)
   - [DSK](#dsk)
   - [D80, D40](#d80-d40)
@@ -702,6 +703,16 @@ Prostokątny sygnał taśmy: długości impulsów w próbkach. Sygnatura `Compre
 **RLE.** Bajt to długość impulsu w próbkach. Bajt 0: długość nie zmieściła się w bajcie, jest w następnych czterech bajtach (`u32`).
 
 **Szukanie bloków ROM.** Długość w taktach = próbki × 3 500 000 / częstotliwość. Impulsy bierze się parami i porównuje z pilotem tego samego bloku: pilot 2168 (co najmniej 256 impulsów, prędkość 80–125 %), synchronizacja 667 + 735, bit 0: 855 + 855, bit 1: 1710 + 1710.
+
+**Bloki turbo.** Jeśli bity po pilocie i synchronizacji ROM mają inną długość, pary impulsów dzieli się na dwie grupy. Blok jest przyjmowany tylko wtedy, gdy XOR wszystkich bajtów wynosi 0, i zapisywany jako `#11` ze zmierzonymi długościami.
+
+## WAV
+
+Nagranie dźwięku: `RIFF`, długość, `WAVE`, potem fragmenty „4 litery, długość `u32`, dane” (nieparzysta długość jest uzupełniana bajtem).
+
+`fmt `: `+0` rodzaj (1 PCM, 3 float, `$FFFE`: rodzaj jest w dwóch pierwszych bajtach GUID pod `+24`), `+2` kanały, `+4` częstotliwość (`u32`), `+14` bitów na próbkę. `data`: próbki; 8 bitów bez znaku (środek 128), pozostałe ze znakiem. Długość 0 lub większa niż plik oznacza dane do końca pliku.
+
+**Impulsy.** Środek i rozpiętość sygnału bierze się z otoczenia ±1,5 ms. Zmiana poziomu liczy się, gdy sygnał przejdzie za środek o część rozpiętości; jej chwila to przejście przez środek z dokładnością do części próbki. Potem bloki szuka się jak w [CSW](#csw).
 
 ---
 

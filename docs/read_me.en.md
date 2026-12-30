@@ -72,7 +72,7 @@ If F-keys or Alt do not get through (remote desktop): `Esc`, then a digit
   points;
 - below — the favorite folders from the settings file (in the order they are written), with keys
   `1`…`9`, `0`;
-- at the end — the *zxart.ee*, *vtrd.in*, *zxaaa.net*, *ZXDB* and *TOSEC* catalogs.
+- at the end — the *zxart.ee*, *vtrd.in*, *zxaaa.net*, *ZXDB*, *TOSEC* and *sinclairql.net* catalogs.
 
 Keys:
 
@@ -218,7 +218,7 @@ The next line of the drive menu is *ZXDB* (the open Spectrum Computing database)
 
 ## TOSEC catalog
 
-The last line of the drive menu is *TOSEC* (the TOSEC set of ZX Spectrum software, the September 2023
+The next line of the drive menu is *TOSEC* (the TOSEC set of ZX Spectrum software, the September 2023
 mirror on archive.org), read-only.
 
 **Structure**
@@ -237,6 +237,15 @@ mirror on archive.org), read-only.
 - `F5` — a file, title, letter, category or the whole catalogue to a PC folder, SD or image.
 - `Alt+F7` — search titles in the category.
 - `Ctrl+R` at the root reads the categories again, inside a category — its list.
+
+## sinclairql.net catalog
+
+The last line of the drive menu is *sinclairql.net*, read-only: the Sinclair QL programs of THE DISTRIBUTION.
+- Games holds the games, an archive each; Programs holds programs in the folders of the set (CLUBQL, GRAPHICS, PSION, UTILS…).
+- The site keeps everything in one 3 GB archive. SN reads only its list of files (2 MB, once) and the files you open or copy.
+- `Enter` opens an archive, `F3` views a file, `F5` copies files and folders: what is there already is skipped.
+- `Alt+F7` searches names in the current folder and below, `Ctrl+R` reads the list again.
+- The documents, magazines and disk images of the set are not shown.
 
 ## Copying from the catalogs
 
@@ -258,7 +267,7 @@ mirror on archive.org), read-only.
 
 ## Formats (brief)
 
-- TR-DOS: TRD, SCL, FDI, FDD, Hobeta files; UDI and TD0 (read-only); TAP, TZX and PZX tapes, CSW (read-only); ZX Microdrive MDR cartridges (F2 creates an empty one);
+- TR-DOS: TRD, SCL, FDI, FDD, Hobeta files; UDI and TD0 (read-only); TAP, TZX and PZX tapes, CSW and WAV (read-only); ZX Microdrive MDR cartridges (F2 creates an empty one);
 - +3DOS DSK, Didaktik D80/D40, MB-02 MBD/MBH (F2 creates a hard disk MBH too), +D/DISCiPLE MGT, Opus Discovery OPD (F2 creates), Kempston Disk Interface KDI (F2 creates), SAM Coupé disks;
 - Sinclair QL: IMG floppies, MDV cartridges, QXL.WIN hard disks (with folders; F2 creates an empty one);
 - IS-DOS disks (FDI, IMG, UDI, TD0), ZX Next NEX, TS-Config SPG, Z80/SLT/SNA/SNX/SP/SZX snapshots, IF2 ROM and Timex DCK cartridges (read-only);

@@ -25,6 +25,7 @@ La struttura byte per byte di ogni formato (intestazioni, directory, checksum) �
 | [TZX](#tzx) | nastro | ✅ | ✅ | ✅ |
 | [PZX](#pzx) | nastro (Perfect ZX Tape) | ✅ | ✅ | ✅ |
 | [CSW](#csw) | nastro (Compressed Square Wave) | ✅ | — | — |
+| [WAV](#wav) | nastro (registrazione sonora) | ✅ | — | — |
 | [MDR](#mdr) | ZX Microdrive | ✅ | ✅ | ✅ |
 | [DSK](#dsk) | +3DOS, CPC | ✅ | ✅ | ✅ |
 | [D80, D40](#d80-d40) | Didaktik MDOS | ✅ | ✅ | ✅ |
@@ -127,6 +128,7 @@ SN mostra i blocchi con le loro intestazioni: nome, tipo, inizio, lunghezza. Let
 
 Copia esatta di una cassetta: firma `ZXTape!` + `#1A`, versione, poi blocchi con un identificatore di un byte.
 - I blocchi standard (`#10`) funzionano come in TAP.
+- Un file in blocchi turbo (`#11`: un'intestazione della ROM e dati della lunghezza indicata) appare come un file normale, i suoi dati come riga `Turbo data`: F3, F5 e la rinomina funzionano come in TAP.
 - Gli altri (turbo, pausa, testo, ecc.) vengono copiati solo in un altro TZX, sul PC — come TZX di un solo blocco.
 - I blocchi di controllo (gruppo, salto, ciclo, chiamata, selezione) non vengono copiati.
 
@@ -145,9 +147,18 @@ Lettura, scrittura, creazione di un nastro vuoto (F2).
 
 Un nastro registrato come lunghezze degli impulsi (Compressed Square Wave, Ramsoft, versioni 1 e 2; compressione RLE e Z-RLE).
 - SN trova negli impulsi i blocchi salvati dalla ROM e li mostra come righe, come in TZX: un'intestazione con nome, tipo, inizio e lunghezza, poi i dati. La velocità del registratore può differire da quella normale. F3 e F5 funzionano come in TAP.
-- Il resto del segnale (caricatori turbo, protezioni, punti danneggiati) è una riga `CSW`. Si copia solo in un TZX, come blocco `#18` con gli stessi impulsi, e sul PC come TZX di un solo blocco.
+- Il blocco di un caricatore turbo con il tono pilota della ROM e il checksum corretto diventa un blocco turbo TZX (`#11`). Il resto del segnale (altri caricatori, protezioni, punti danneggiati) è una riga `CSW`. Si copia solo in un TZX, come blocco `#18` con gli stessi impulsi, e sul PC come TZX di un solo blocco.
 - Il silenzio tra i blocchi non è mostrato come riga: diventa la pausa del blocco precedente.
 - Un file CSW del PC si copia in un TZX blocco per blocco, nelle altre immagini come file.
+
+Sola lettura.
+
+### WAV
+
+Registrazione sonora di un nastro: PCM a 8, 16, 24 e 32 bit o float a 32 bit, da 8000 Hz, fino a 128 MB.
+- SN trasforma il suono in impulsi e vi cerca i blocchi come in CSW: righe, F3, F5 e copia sono uguali. Ronzio, zero spostato, registrazione debole e velocità imprecisa non disturbano; forti distorsioni e interruzioni danno un blocco con checksum errato.
+- Di una registrazione stereo si prende il canale che si legge meglio.
+- Un WAV senza alcun blocco di nastro resta un file normale. I nastri di ZX81 e di altri computer non vengono riconosciuti.
 
 Sola lettura.
 

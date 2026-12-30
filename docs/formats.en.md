@@ -25,6 +25,7 @@ The byte-level layout of every format (headers, directories, checksums) is in [f
 | [TZX](#tzx) | tape | ✅ | ✅ | ✅ |
 | [PZX](#pzx) | tape (Perfect ZX Tape) | ✅ | ✅ | ✅ |
 | [CSW](#csw) | tape (Compressed Square Wave) | ✅ | — | — |
+| [WAV](#wav) | tape (sound recording) | ✅ | — | — |
 | [MDR](#mdr) | ZX Microdrive | ✅ | ✅ | ✅ |
 | [DSK](#dsk) | +3DOS, CPC | ✅ | ✅ | ✅ |
 | [D80, D40](#d80-d40) | Didaktik MDOS | ✅ | ✅ | ✅ |
@@ -127,6 +128,7 @@ SN shows the blocks with their headers: name, type, start, length. Read, write, 
 
 An exact copy of a cassette: signature `ZXTape!` + `#1A`, version, then blocks with a one-byte identifier.
 - Standard blocks (`#10`) work as in TAP.
+- A file in turbo blocks (`#11`: a ROM header and data of the length it gives) is shown as an ordinary file, its data as a `Turbo data` row: F3, F5 and renaming work as in TAP.
 - The others (turbo, pause, text, etc.) are copied only into another TZX, on the PC — as a TZX of a single block.
 - Control blocks (group, jump, loop, call, select) are not copied.
 
@@ -145,9 +147,18 @@ Read, write, create an empty tape (F2).
 
 A tape recorded as pulse lengths (Compressed Square Wave, Ramsoft, versions 1 and 2; RLE and Z-RLE compression).
 - SN finds the blocks saved by the ROM in the pulses and shows them as rows, as in TZX: a header with name, type, start and length, then the data. The speed of the cassette player may differ from the normal one. F3 and F5 work as in TAP.
-- The rest of the signal (turbo loaders, protections, damaged places) is a `CSW` row. It is copied only into a TZX, as a `#18` block with the same pulses, to the PC as a TZX of a single block.
+- A turbo loader's block with the ROM's pilot and a right checksum becomes a TZX turbo block (`#11`). The rest of the signal (other loaders, protections, damaged places) is a `CSW` row. It is copied only into a TZX, as a `#18` block with the same pulses, to the PC as a TZX of a single block.
 - Silence between blocks is not shown as a row: it becomes the pause of the block before.
 - A CSW file from the PC is copied into a TZX block by block, into other images as files.
+
+Read-only.
+
+### WAV
+
+A sound recording of a tape: PCM of 8, 16, 24 and 32 bits or 32-bit float, from 8000 Hz, up to 128 MB.
+- SN turns the sound into pulses and looks for blocks in them as in CSW: the rows, F3, F5 and copying are the same. Hum, a shifted zero, a quiet recording and an inexact speed do no harm; strong distortion and dropouts give a block with a wrong checksum.
+- Of a stereo recording the channel that reads better is taken.
+- A WAV with no tape block in it stays an ordinary file. Tapes of the ZX81 and other computers are not recognized.
 
 Read-only.
 

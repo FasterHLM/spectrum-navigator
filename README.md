@@ -31,6 +31,7 @@
 | UDI, TD0 | TR-DOS, IS-DOS (Unreal Speccy, Teledisk) | — | — |
 | TAP, TZX, PZX | ленты | ✅ | ✅ |
 | CSW | ленты (импульсы) | — | — |
+| WAV | записи лент | — | — |
 | MDR | картриджи ZX Microdrive | ✅ | ✅ |
 | DSK | +3DOS, Amstrad CPC | ✅ | ✅ |
 | D80, D40 | Didaktik MDOS | ✅ | ✅ |
@@ -78,6 +79,7 @@
   - [zxart.ee](https://zxart.ee) — платформы → категории → буквы → программы → релизы;
   - [vtrd.in](https://vtrd.in) (Virtual TR-DOS) — System, Demoz, Games, Press, GS;
   - [zxaaa.net](https://zxaaa.net) — демо, подарки, крэк-интро, группы, интро, сборники дисков;
+  - [sinclairql.net](https://sinclairql.net/repository.html) — программы для Sinclair QL из THE DISTRIBUTION: 223 игры и более 1200 архивов с программами;
   - [ZXDB](https://github.com/zxdb/ZXDB) (открытая база [Spectrum Computing](https://spectrumcomputing.co.uk)) — локальный индекс из дампа с GitHub (27 МБ, один раз);
   - TOSEC с archive.org: [ZX Spectrum](https://archive.org/details/zx_spectrum_tosec_set_september_2023) (сентябрь 2023), [ZX81](https://archive.org/details/Sinclair_ZX81_TOSEC_2012_04_23) и [QL](https://archive.org/details/Sinclair_QL_TOSEC_2012_04_23) (2012).
 

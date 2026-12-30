@@ -25,6 +25,7 @@ Budowa każdego formatu bajt po bajcie (nagłówki, katalogi, sumy kontrolne) �
 | [TZX](#tzx) | taśma | ✅ | ✅ | ✅ |
 | [PZX](#pzx) | taśma (Perfect ZX Tape) | ✅ | ✅ | ✅ |
 | [CSW](#csw) | taśma (Compressed Square Wave) | ✅ | — | — |
+| [WAV](#wav) | taśma (nagranie dźwięku) | ✅ | — | — |
 | [MDR](#mdr) | ZX Microdrive | ✅ | ✅ | ✅ |
 | [DSK](#dsk) | +3DOS, CPC | ✅ | ✅ | ✅ |
 | [D80, D40](#d80-d40) | Didaktik MDOS | ✅ | ✅ | ✅ |
@@ -127,6 +128,7 @@ SN pokazuje bloki wraz z ich nagłówkami: nazwa, typ, początek, długość. Od
 
 Dokładna kopia kasety: sygnatura `ZXTape!` + `#1A`, wersja, następnie bloki z jednobajtowym identyfikatorem.
 - Bloki standardowe (`#10`) działają jak w TAP.
+- Plik w blokach turbo (`#11`: nagłówek ROM i dane o podanej w nim długości) jest pokazywany jak zwykły plik, jego dane jako wiersz `Turbo data`: F3, F5 i zmiana nazwy działają jak w TAP.
 - Pozostałe (turbo, pauza, tekst itd.) są kopiowane tylko do innego TZX, na PC — jako TZX z jednego bloku.
 - Bloki sterujące (grupa, skok, pętla, wywołanie, wybór) nie są kopiowane.
 
@@ -145,9 +147,18 @@ Odczyt, zapis, tworzenie pustej taśmy (F2).
 
 Taśma zapisana jako długości impulsów (Compressed Square Wave, Ramsoft, wersje 1 i 2; kompresja RLE i Z-RLE).
 - SN znajduje w impulsach bloki zapisane przez ROM i pokazuje je jako wiersze, tak jak w TZX: nagłówek z nazwą, typem, początkiem i długością, potem dane. Prędkość magnetofonu może różnić się od zwykłej. F3 i F5 działają jak w TAP.
-- Reszta sygnału (loadery turbo, zabezpieczenia, miejsca uszkodzone) to wiersz `CSW`. Kopiuje się tylko do TZX, jako blok `#18` z tymi samymi impulsami, na PC jako TZX z jednym blokiem.
+- Blok loadera turbo z pilotem ROM i poprawną sumą kontrolną staje się blokiem turbo TZX (`#11`). Reszta sygnału (inne loadery, zabezpieczenia, miejsca uszkodzone) to wiersz `CSW`. Kopiuje się tylko do TZX, jako blok `#18` z tymi samymi impulsami, na PC jako TZX z jednym blokiem.
 - Cisza między blokami nie jest pokazywana jako wiersz: staje się pauzą poprzedniego bloku.
 - Plik CSW z PC kopiuje się do TZX blok po bloku, do innych obrazów jako pliki.
+
+Tylko odczyt.
+
+### WAV
+
+Nagranie dźwięku taśmy: PCM 8, 16, 24 i 32 bity lub float 32 bity, od 8000 Hz, do 128 MB.
+- SN zamienia dźwięk na impulsy i szuka w nich bloków jak w CSW: wiersze, F3, F5 i kopiowanie są takie same. Przydźwięk, przesunięte zero, ciche nagranie i niedokładna prędkość nie przeszkadzają; silne zniekształcenia i zaniki dają blok z błędną sumą kontrolną.
+- Z nagrania stereo brany jest kanał, który lepiej się czyta.
+- WAV bez ani jednego bloku taśmy pozostaje zwykłym plikiem. Taśmy ZX81 i innych komputerów nie są rozpoznawane.
 
 Tylko odczyt.
 

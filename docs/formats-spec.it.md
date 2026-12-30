@@ -16,6 +16,7 @@
   - [TZX](#tzx)
   - [PZX](#pzx)
   - [CSW](#csw)
+  - [WAV](#wav)
 - [Dischi di altri sistemi](#dischi-di-altri-sistemi)
   - [DSK](#dsk)
   - [D80, D40](#d80-d40)
@@ -702,6 +703,16 @@ L'onda quadra di un nastro: lunghezze degli impulsi in campioni. Firma `Compress
 **RLE.** Un byte è la lunghezza di un impulso in campioni. Byte 0: la lunghezza non sta in un byte ed è nei quattro byte successivi (`u32`).
 
 **Ricerca dei blocchi della ROM.** Lunghezza in T = campioni × 3 500 000 / frequenza. Gli impulsi si prendono a coppie e si confrontano con il tono pilota dello stesso blocco: pilota 2168 (almeno 256 impulsi, velocità 80–125 %), sincronismo 667 + 735, bit 0: 855 + 855, bit 1: 1710 + 1710.
+
+**Blocchi turbo.** Se dopo il tono pilota e il sincronismo della ROM i bit hanno un'altra lunghezza, le coppie di impulsi si dividono in due gruppi. Il blocco è accettato solo se lo XOR di tutti i byte è 0, e viene scritto come `#11` con le lunghezze misurate.
+
+## WAV
+
+Registrazione sonora: `RIFF`, lunghezza, `WAVE`, poi blocchi di 4 lettere, lunghezza `u32` e dati (una lunghezza dispari è completata con un byte).
+
+`fmt `: `+0` tipo (1 PCM, 3 float, `$FFFE`: il tipo è nei primi due byte del GUID a `+24`), `+2` canali, `+4` frequenza (`u32`), `+14` bit per campione. `data`: i campioni; quelli a 8 bit senza segno (centro 128), gli altri con segno. Una lunghezza 0 o oltre il file significa dati fino alla fine del file.
+
+**Impulsi.** Il centro e l'ampiezza del segnale si prendono entro ±1,5 ms. Un cambio di livello conta quando il segnale supera il centro di una parte dell'ampiezza; il suo momento è l'attraversamento del centro, con la precisione di una parte di campione. Poi i blocchi si cercano come in [CSW](#csw).
 
 ---
 

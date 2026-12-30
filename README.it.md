@@ -31,6 +31,7 @@ Guida — [read_me.it.md](docs/read_me.it.md) e `F1` nel programma; le altre lin
 | UDI, TD0 | TR-DOS, IS-DOS (Unreal Speccy, Teledisk) | — | — |
 | TAP, TZX, PZX | nastri | ✅ | ✅ |
 | CSW | nastri (impulsi) | — | — |
+| WAV | registrazioni di nastri | — | — |
 | MDR | cartucce ZX Microdrive | ✅ | ✅ |
 | DSK | +3DOS, Amstrad CPC | ✅ | ✅ |
 | D80, D40 | Didaktik MDOS | ✅ | ✅ |
@@ -78,6 +79,7 @@ Documentazione:
   - [zxart.ee](https://zxart.ee) — piattaforme → categorie → lettere → programmi → release;
   - [vtrd.in](https://vtrd.in) (Virtual TR-DOS) — System, Demoz, Games, Press, GS;
   - [zxaaa.net](https://zxaaa.net) — demo, regali, crack intro, gruppi, intro, raccolte di dischi;
+  - [sinclairql.net](https://sinclairql.net/repository.html) — programmi per Sinclair QL di THE DISTRIBUTION: 223 giochi e oltre 1200 archivi di programmi;
   - [ZXDB](https://github.com/zxdb/ZXDB) (il database aperto di [Spectrum Computing](https://spectrumcomputing.co.uk)) — indice locale creato dal dump di GitHub (27 MB, una sola volta);
   - TOSEC da archive.org: [ZX Spectrum](https://archive.org/details/zx_spectrum_tosec_set_september_2023) (settembre 2023), [ZX81](https://archive.org/details/Sinclair_ZX81_TOSEC_2012_04_23) e [QL](https://archive.org/details/Sinclair_QL_TOSEC_2012_04_23) (2012).
 

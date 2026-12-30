@@ -25,6 +25,7 @@ La estructura byte a byte de cada formato (cabeceras, directorios, sumas de comp
 | [TZX](#tzx) | cinta | ✅ | ✅ | ✅ |
 | [PZX](#pzx) | cinta (Perfect ZX Tape) | ✅ | ✅ | ✅ |
 | [CSW](#csw) | cinta (Compressed Square Wave) | ✅ | — | — |
+| [WAV](#wav) | cinta (grabación de sonido) | ✅ | — | — |
 | [MDR](#mdr) | ZX Microdrive | ✅ | ✅ | ✅ |
 | [DSK](#dsk) | +3DOS, CPC | ✅ | ✅ | ✅ |
 | [D80, D40](#d80-d40) | Didaktik MDOS | ✅ | ✅ | ✅ |
@@ -127,6 +128,7 @@ SN muestra los bloques con sus cabeceras: nombre, tipo, inicio, longitud. Lectur
 
 Copia exacta de un casete: firma `ZXTape!` + `#1A`, versión y después bloques con un identificador de un byte.
 - Los bloques estándar (`#10`) funcionan como en TAP.
+- Un archivo en bloques turbo (`#11`: una cabecera de la ROM y datos de la longitud que indica) se muestra como un archivo normal, sus datos como una fila `Turbo data`: F3, F5 y el cambio de nombre funcionan como en TAP.
 - Los demás (turbo, pausa, texto, etc.) se copian solo a otro TZX; en el PC, como un TZX de un solo bloque.
 - Los bloques de control (grupo, salto, bucle, llamada, selección) no se copian.
 
@@ -145,9 +147,18 @@ Lectura, escritura, creación de una cinta vacía (F2).
 
 Una cinta grabada como longitudes de pulsos (Compressed Square Wave, Ramsoft, versiones 1 y 2; compresión RLE y Z-RLE).
 - SN encuentra en los pulsos los bloques grabados por la ROM y los muestra como filas, igual que en TZX: una cabecera con nombre, tipo, inicio y longitud, y después los datos. La velocidad del casete puede diferir de la normal. F3 y F5 funcionan como en TAP.
-- El resto de la señal (cargadores turbo, protecciones, zonas dañadas) es una fila `CSW`. Solo se copia a un TZX, como bloque `#18` con los mismos pulsos, y al PC como un TZX de un solo bloque.
+- El bloque de un cargador turbo con el tono guía de la ROM y la suma de comprobación correcta pasa a ser un bloque turbo de TZX (`#11`). El resto de la señal (otros cargadores, protecciones, zonas dañadas) es una fila `CSW`. Solo se copia a un TZX, como bloque `#18` con los mismos pulsos, y al PC como un TZX de un solo bloque.
 - El silencio entre bloques no se muestra como fila: pasa a ser la pausa del bloque anterior.
 - Un archivo CSW del PC se copia a un TZX bloque a bloque, y a otras imágenes como archivos.
+
+Solo lectura.
+
+### WAV
+
+Grabación de sonido de una cinta: PCM de 8, 16, 24 y 32 bits o float de 32 bits, desde 8000 Hz, hasta 128 MB.
+- SN convierte el sonido en pulsos y busca en ellos los bloques como en CSW: las filas, F3, F5 y la copia son iguales. El zumbido, el cero desplazado, una grabación baja y una velocidad inexacta no molestan; las distorsiones fuertes y los cortes dan un bloque con la suma de comprobación incorrecta.
+- De una grabación estéreo se toma el canal que se lee mejor.
+- Un WAV sin ningún bloque de cinta sigue siendo un archivo normal. Las cintas de ZX81 y de otros ordenadores no se reconocen.
 
 Solo lectura.
 

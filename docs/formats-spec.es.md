@@ -16,6 +16,7 @@
   - [TZX](#tzx)
   - [PZX](#pzx)
   - [CSW](#csw)
+  - [WAV](#wav)
 - [Discos de otros sistemas](#discos-de-otros-sistemas)
   - [DSK](#dsk)
   - [D80, D40](#d80-d40)
@@ -702,6 +703,16 @@ La onda cuadrada de una cinta: longitudes de pulsos en muestras. Firma `Compress
 **RLE.** Un byte es la longitud de un pulso en muestras. Byte 0: la longitud no cabe en un byte y está en los cuatro bytes siguientes (`u32`).
 
 **Búsqueda de los bloques de la ROM.** Longitud en T = muestras × 3 500 000 / frecuencia. Los pulsos se toman por pares y se comparan con el tono guía del mismo bloque: guía 2168 (al menos 256 pulsos, velocidad 80–125 %), sincronismo 667 + 735, bit 0: 855 + 855, bit 1: 1710 + 1710.
+
+**Bloques turbo.** Si después del tono guía y el sincronismo de la ROM los bits tienen otra longitud, los pares de pulsos se dividen en dos grupos. El bloque se acepta solo si el XOR de todos sus bytes es 0, y se guarda como `#11` con las longitudes medidas.
+
+## WAV
+
+Grabación de sonido: `RIFF`, longitud, `WAVE` y después fragmentos de 4 letras, longitud `u32` y datos (una longitud impar se completa con un byte).
+
+`fmt `: `+0` tipo (1 PCM, 3 float, `$FFFE`: el tipo está en los dos primeros bytes del GUID en `+24`), `+2` canales, `+4` frecuencia (`u32`), `+14` bits por muestra. `data`: las muestras; las de 8 bits sin signo (centro 128), las demás con signo. Una longitud 0 o mayor que el archivo significa datos hasta el final del archivo.
+
+**Pulsos.** El centro y la amplitud de la señal se toman en ±1,5 ms. Un cambio de nivel cuenta cuando la señal pasa del centro en una parte de la amplitud; su momento es el cruce del centro, con precisión de una parte de muestra. Después los bloques se buscan como en [CSW](#csw).
 
 ---
 

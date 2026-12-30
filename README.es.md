@@ -31,6 +31,7 @@ Guía — [read_me.es.md](docs/read_me.es.md) y `F1` en el programa; otros idiom
 | UDI, TD0 | TR-DOS, IS-DOS (Unreal Speccy, Teledisk) | — | — |
 | TAP, TZX, PZX | cintas | ✅ | ✅ |
 | CSW | cintas (pulsos) | — | — |
+| WAV | grabaciones de cintas | — | — |
 | MDR | cartuchos ZX Microdrive | ✅ | ✅ |
 | DSK | +3DOS, Amstrad CPC | ✅ | ✅ |
 | D80, D40 | Didaktik MDOS | ✅ | ✅ |
@@ -78,6 +79,7 @@ Documentación:
   - [zxart.ee](https://zxart.ee) — plataformas → categorías → letras → programas → versiones;
   - [vtrd.in](https://vtrd.in) (Virtual TR-DOS) — System, Demoz, Games, Press, GS;
   - [zxaaa.net](https://zxaaa.net) — demos, regalos, intros de crackers, grupos, intros, recopilaciones de discos;
+  - [sinclairql.net](https://sinclairql.net/repository.html) — programas de Sinclair QL de THE DISTRIBUTION: 223 juegos y más de 1200 archivos comprimidos con programas;
   - [ZXDB](https://github.com/zxdb/ZXDB) (la base de datos abierta de [Spectrum Computing](https://spectrumcomputing.co.uk)) — índice local creado a partir del volcado de GitHub (27 MB, una sola vez);
   - TOSEC de archive.org: [ZX Spectrum](https://archive.org/details/zx_spectrum_tosec_set_september_2023) (septiembre de 2023), [ZX81](https://archive.org/details/Sinclair_ZX81_TOSEC_2012_04_23) y [QL](https://archive.org/details/Sinclair_QL_TOSEC_2012_04_23) (2012).
 

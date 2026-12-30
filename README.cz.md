@@ -31,6 +31,7 @@ Příručka — [read_me.cz.md](docs/read_me.cz.md) a `F1` v programu; další j
 | UDI, TD0 | TR-DOS, IS-DOS (Unreal Speccy, Teledisk) | — | — |
 | TAP, TZX, PZX | pásky | ✅ | ✅ |
 | CSW | pásky (impulzy) | — | — |
+| WAV | nahrávky pásek | — | — |
 | MDR | kazety ZX Microdrive | ✅ | ✅ |
 | DSK | +3DOS, Amstrad CPC | ✅ | ✅ |
 | D80, D40 | Didaktik MDOS | ✅ | ✅ |
@@ -78,6 +79,7 @@ Dokumentace:
   - [zxart.ee](https://zxart.ee) — platformy → kategorie → písmena → programy → vydání;
   - [vtrd.in](https://vtrd.in) (Virtual TR-DOS) — System, Demoz, Games, Press, GS;
   - [zxaaa.net](https://zxaaa.net) — dema, dárky, crack intra, skupiny, intra, sbírky disků;
+  - [sinclairql.net](https://sinclairql.net/repository.html) — programy pro Sinclair QL ze sady THE DISTRIBUTION: 223 her a přes 1200 archivů s programy;
   - [ZXDB](https://github.com/zxdb/ZXDB) (otevřená databáze [Spectrum Computing](https://spectrumcomputing.co.uk)) — lokální index z výpisu na GitHubu (27 MB, jednou);
   - TOSEC z archive.org: [ZX Spectrum](https://archive.org/details/zx_spectrum_tosec_set_september_2023) (září 2023), [ZX81](https://archive.org/details/Sinclair_ZX81_TOSEC_2012_04_23) a [QL](https://archive.org/details/Sinclair_QL_TOSEC_2012_04_23) (2012).
 

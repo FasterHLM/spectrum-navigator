@@ -16,6 +16,7 @@
   - [TZX](#tzx)
   - [PZX](#pzx)
   - [CSW](#csw)
+  - [WAV](#wav)
 - [Disky jiných systémů](#disky-jiných-systémů)
   - [DSK](#dsk)
   - [D80, D40](#d80-d40)
@@ -702,6 +703,16 @@ Obdélníkový signál pásky: délky impulzů ve vzorcích. Signatura `Compress
 **RLE.** Bajt je délka impulzu ve vzorcích. Bajt 0: délka se nevešla do bajtu, je v následujících čtyřech bajtech (`u32`).
 
 **Hledání bloků ROM.** Délka v taktech = vzorky × 3 500 000 / frekvence. Impulzy se berou po dvojicích a porovnávají s pilotem téhož bloku: pilot 2168 (alespoň 256 impulzů, rychlost 80–125 %), synchronizace 667 + 735, bit 0: 855 + 855, bit 1: 1710 + 1710.
+
+**Turbo bloky.** Mají-li bity po pilotu a synchronizaci ROM jinou délku, dvojice impulzů se rozdělí do dvou skupin. Blok se přijme, jen když je XOR všech bajtů 0, a zapíše se jako `#11` s naměřenými délkami.
+
+## WAV
+
+Zvuková nahrávka: `RIFF`, délka, `WAVE`, potom části „4 písmena, délka `u32`, data“ (lichá délka se doplňuje bajtem).
+
+`fmt `: `+0` druh (1 PCM, 3 float, `$FFFE`: druh je v prvních dvou bajtech GUID na `+24`), `+2` kanály, `+4` frekvence (`u32`), `+14` bitů na vzorek. `data`: vzorky; 8 bitů bez znaménka (střed 128), ostatní se znaménkem. Délka 0 nebo větší než soubor znamená data do konce souboru.
+
+**Impulzy.** Střed a rozkmit signálu se berou v okolí ±1,5 ms. Změna úrovně se počítá, když signál přejde za střed o část rozkmitu; její okamžik je průchod středem s přesností na část vzorku. Potom se bloky hledají jako v [CSW](#csw).
 
 ---
 

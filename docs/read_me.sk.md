@@ -70,7 +70,7 @@ Ak sa klávesy F alebo Alt nedostanú k programu (vzdialená plocha): `Esc`, pot
 
 - vo Windowse — písmená diskov s typom, veľkosťou a voľným miestom, v Linuxe — `/`, domovský priečinok a body pripojenia;
 - nižšie — obľúbené priečinky zo súboru nastavení (v poradí zápisu) s klávesmi `1`…`9`, `0`;
-- na konci — katalógy *zxart.ee*, *vtrd.in*, *zxaaa.net*, *ZXDB* a *TOSEC*.
+- na konci — katalógy *zxart.ee*, *vtrd.in*, *zxaaa.net*, *ZXDB*, *TOSEC* a *sinclairql.net*.
 
 Klávesy:
 
@@ -212,7 +212,7 @@ Nasledujúci riadok ponuky diskov — *ZXDB* (otvorená databáza Spectrum Compu
 
 ## Katalóg TOSEC
 
-Posledný riadok ponuky diskov — *TOSEC* (sada TOSEC pre ZX Spectrum, septembrové zrkadlo 2023 na
+Nasledujúci riadok ponuky diskov — *TOSEC* (sada TOSEC pre ZX Spectrum, septembrové zrkadlo 2023 na
 archive.org), len na čítanie.
 
 **Štruktúra**
@@ -229,6 +229,15 @@ archive.org), len na čítanie.
 - `F5` — súbor, názov, písmeno, kategóriu alebo celý katalóg do priečinka PC, SD alebo obrazu.
 - `Alt+F7` — hľadanie podľa názvov v kategórii.
 - `Ctrl+R` v koreni znovu načíta kategórie, vnútri kategórie — jej zoznam.
+
+## Katalóg sinclairql.net
+
+Posledný riadok ponuky diskov — *sinclairql.net*, len na čítanie: programy pre Sinclair QL zo sady THE DISTRIBUTION.
+- Games — hry, každá v jednom archíve; Programs — programy podľa častí sady (CLUBQL, GRAPHICS, PSION, UTILS…).
+- Stránka má všetko v jednom archíve s veľkosťou 3 GB. SN z neho číta len zoznam súborov (2 MB, raz) a súbory, ktoré otvoríte alebo kopírujete.
+- `Enter` otvorí archív, `F3` zobrazí súbor, `F5` kopíruje súbory a priečinky: čo už existuje, sa preskočí.
+- `Alt+F7` hľadá názvy v aktuálnom priečinku a pod ním, `Ctrl+R` načíta zoznam znova.
+- Dokumenty, časopisy a obrazy diskov zo sady sa nezobrazujú.
 
 ## Kopírovanie z katalógov
 
@@ -249,7 +258,7 @@ archive.org), len na čítanie.
 
 ## Formáty (stručne)
 
-- TR-DOS: TRD, SCL, FDI, FDD, súbory Hobeta; UDI a TD0 (len na čítanie); pásky TAP, TZX a PZX, CSW (len na čítanie); kazety ZX Microdrive MDR (F2 vytvorí prázdnu);
+- TR-DOS: TRD, SCL, FDI, FDD, súbory Hobeta; UDI a TD0 (len na čítanie); pásky TAP, TZX a PZX, CSW a WAV (len na čítanie); kazety ZX Microdrive MDR (F2 vytvorí prázdnu);
 - +3DOS DSK, Didaktik D80/D40, MB-02 MBD/MBH (F2 vytvorí aj pevný disk MBH), +D/DISCiPLE MGT, Opus Discovery OPD (F2 vytvorí), Kempston Disk Interface KDI (F2 vytvorí), disky SAM Coupé;
 - Sinclair QL: diskety IMG, kazety MDV, pevné disky QXL.WIN (s priečinkami; F2 vytvorí prázdny);
 - disky IS-DOS (FDI, IMG, UDI, TD0), ZX Next NEX, TS-Config SPG, snímky Z80/SLT/SNA/SNX/SP/SZX, cartridge IF2 ROM a Timex DCK (len na čítanie);

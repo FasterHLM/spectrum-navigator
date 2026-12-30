@@ -16,6 +16,7 @@
   - [TZX](#tzx)
   - [PZX](#pzx)
   - [CSW](#csw)
+  - [WAV](#wav)
 - [Disks of other systems](#disks-of-other-systems)
   - [DSK](#dsk)
   - [D80, D40](#d80-d40)
@@ -702,6 +703,16 @@ The square wave of a tape: pulse lengths in samples. Signature `Compressed Squar
 **RLE.** A byte is the length of a pulse in samples. Byte 0: the length did not fit in a byte, it is in the next four bytes (`u32`).
 
 **Finding the ROM blocks.** Length in T = samples × 3,500,000 / rate. Pulses are taken in pairs and compared with the pilot of the same block: pilot 2168 (at least 256 pulses, speed 80–125 %), sync 667 + 735, bit 0 is 855 + 855, bit 1 is 1710 + 1710.
+
+**Turbo blocks.** When the bits after the ROM's pilot and sync have other lengths, the pulse pairs are split into two groups. The block is taken only if the XOR of all its bytes is 0, and is written as `#11` with the lengths measured.
+
+## WAV
+
+A sound recording: `RIFF`, length, `WAVE`, then chunks of 4 letters, a `u32` length and data (an odd length is padded with a byte).
+
+`fmt `: `+0` kind (1 PCM, 3 float, `$FFFE`: the kind is in the first two bytes of the GUID at `+24`), `+2` channels, `+4` rate (`u32`), `+14` bits per sample. `data`: the samples; 8 bits are unsigned (middle 128), the others signed. A length of 0 or past the file means data to the end of the file.
+
+**Pulses.** The middle and the swing of the signal are taken within ±1.5 ms. A change of level counts when the signal goes past the middle by a part of the swing; its moment is where the middle was crossed, to a part of a sample. The blocks are then found as in [CSW](#csw).
 
 ---
 

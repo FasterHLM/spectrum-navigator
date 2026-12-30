@@ -70,7 +70,7 @@ Jeśli klawisze F lub Alt nie docierają do programu (zdalny pulpit): `Esc`, a n
 
 - w Windows — litery dysków z typem, rozmiarem i wolnym miejscem, w Linuksie — `/`, folder domowy i punkty montowania;
 - niżej — ulubione foldery z pliku ustawień (w kolejności zapisu), z klawiszami `1`…`9`, `0`;
-- na końcu — katalogi *zxart.ee*, *vtrd.in*, *zxaaa.net*, *ZXDB* i *TOSEC*.
+- na końcu — katalogi *zxart.ee*, *vtrd.in*, *zxaaa.net*, *ZXDB*, *TOSEC* i *sinclairql.net*.
 
 Klawisze:
 
@@ -212,7 +212,7 @@ Następny wiersz menu dysków — *ZXDB* (otwarta baza Spectrum Computing), tylk
 
 ## Katalog TOSEC
 
-Ostatni wiersz menu dysków — *TOSEC* (zestaw TOSEC dla ZX Spectrum, wrześniowe lustro z 2023 roku na
+Następny wiersz menu dysków — *TOSEC* (zestaw TOSEC dla ZX Spectrum, wrześniowe lustro z 2023 roku na
 archive.org), tylko do odczytu.
 
 **Struktura**
@@ -229,6 +229,15 @@ archive.org), tylko do odczytu.
 - `F5` — plik, tytuł, litera, kategoria lub cały katalog do folderu PC, SD lub obrazu.
 - `Alt+F7` — wyszukiwanie po tytułach w kategorii.
 - `Ctrl+R` w katalogu głównym ponownie wczytuje kategorie, wewnątrz kategorii — jej listę.
+
+## Katalog sinclairql.net
+
+Ostatni wiersz menu dysków — *sinclairql.net*, tylko do odczytu: programy dla Sinclair QL z zestawu THE DISTRIBUTION.
+- Games — gry, każda w jednym archiwum; Programs — programy według działów zestawu (CLUBQL, GRAPHICS, PSION, UTILS…).
+- Witryna trzyma wszystko w jednym archiwum 3 GB. SN czyta z niego tylko listę plików (2 MB, raz) i pliki, które otwierasz lub kopiujesz.
+- `Enter` otwiera archiwum, `F3` pokazuje plik, `F5` kopiuje pliki i foldery: to, co już jest, zostaje pominięte.
+- `Alt+F7` szuka nazw w bieżącym folderze i niżej, `Ctrl+R` czyta listę ponownie.
+- Dokumenty, czasopisma i obrazy dysków z zestawu nie są pokazywane.
 
 ## Kopiowanie z katalogów
 
@@ -249,7 +258,7 @@ archive.org), tylko do odczytu.
 
 ## Formaty (w skrócie)
 
-- TR-DOS: TRD, SCL, FDI, FDD, pliki Hobeta; UDI i TD0 (tylko odczyt); taśmy TAP, TZX i PZX, CSW (tylko odczyt); kartridże ZX Microdrive MDR (F2 tworzy pusty);
+- TR-DOS: TRD, SCL, FDI, FDD, pliki Hobeta; UDI i TD0 (tylko odczyt); taśmy TAP, TZX i PZX, CSW i WAV (tylko odczyt); kartridże ZX Microdrive MDR (F2 tworzy pusty);
 - +3DOS DSK, Didaktik D80/D40, MB-02 MBD/MBH (F2 tworzy także dysk twardy MBH), +D/DISCiPLE MGT, Opus Discovery OPD (F2 tworzy), Kempston Disk Interface KDI (F2 tworzy), dyski SAM Coupé;
 - Sinclair QL: dyskietki IMG, kartridże MDV, dyski twarde QXL.WIN (z folderami; F2 tworzy pusty);
 - dyski IS-DOS (FDI, IMG, UDI, TD0), ZX Next NEX, TS-Config SPG, zrzuty Z80/SLT/SNA/SNX/SP/SZX, kartridże IF2 ROM i Timex DCK (tylko odczyt);

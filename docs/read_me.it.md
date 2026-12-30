@@ -72,7 +72,7 @@ Se i tasti F o Alt non arrivano (desktop remoto): `Esc`, poi una cifra
   e i punti di mount;
 - sotto — le cartelle preferite dal file delle impostazioni (nell'ordine in cui sono scritte), con i tasti
   `1`…`9`, `0`;
-- in fondo — i cataloghi *zxart.ee*, *vtrd.in*, *zxaaa.net*, *ZXDB* e *TOSEC*.
+- in fondo — i cataloghi *zxart.ee*, *vtrd.in*, *zxaaa.net*, *ZXDB*, *TOSEC* e *sinclairql.net*.
 
 Tasti:
 
@@ -224,7 +224,7 @@ lettura.
 
 ## Catalogo TOSEC
 
-L'ultima riga del menu delle unità è *TOSEC* (l'insieme TOSEC di software per ZX Spectrum, mirror di
+La riga successiva del menu delle unità è *TOSEC* (l'insieme TOSEC di software per ZX Spectrum, mirror di
 settembre 2023 su archive.org), in sola lettura.
 
 **Struttura**
@@ -243,6 +243,15 @@ settembre 2023 su archive.org), in sola lettura.
 - `F5` — un file, titolo, lettera, categoria o l'intero catalogo in una cartella del PC, SD o immagine.
 - `Alt+F7` — cercare i titoli nella categoria.
 - `Ctrl+R` nella radice rilegge le categorie, dentro una categoria il suo elenco.
+
+## Catalogo sinclairql.net
+
+L'ultima riga del menu delle unità è *sinclairql.net*, in sola lettura: i programmi per Sinclair QL della raccolta THE DISTRIBUTION.
+- Games contiene i giochi, un archivio ciascuno; Programs i programmi nelle sezioni della raccolta (CLUBQL, GRAPHICS, PSION, UTILS…).
+- Il sito tiene tutto in un solo archivio di 3 GB. SN legge solo il suo elenco dei file (2 MB, una volta) e i file che si aprono o si copiano.
+- `Enter` apre un archivio, `F3` mostra un file, `F5` copia file e cartelle: ciò che c'è già viene saltato.
+- `Alt+F7` cerca i nomi nella cartella corrente e sotto, `Ctrl+R` rilegge l'elenco.
+- I documenti, le riviste e le immagini disco della raccolta non vengono mostrati.
 
 ## Copiare dai cataloghi
 
@@ -263,7 +272,7 @@ settembre 2023 su archive.org), in sola lettura.
 
 ## Formati (in breve)
 
-- TR-DOS: TRD, SCL, FDI, FDD, file Hobeta; UDI e TD0 (sola lettura); nastri TAP, TZX e PZX, CSW (sola lettura); cartucce ZX Microdrive MDR (F2 ne crea una vuota);
+- TR-DOS: TRD, SCL, FDI, FDD, file Hobeta; UDI e TD0 (sola lettura); nastri TAP, TZX e PZX, CSW e WAV (sola lettura); cartucce ZX Microdrive MDR (F2 ne crea una vuota);
 - +3DOS DSK, Didaktik D80/D40, MB-02 MBD/MBH (F2 crea anche un disco rigido MBH), +D/DISCiPLE MGT, Opus Discovery OPD (F2 crea), Kempston Disk Interface KDI (F2 crea), dischi SAM Coupé;
 - Sinclair QL: dischetti IMG, cartucce MDV, dischi rigidi QXL.WIN (con cartelle; F2 ne crea uno vuoto);
 - dischi IS-DOS (FDI, IMG, UDI, TD0), ZX Next NEX, TS-Config SPG, snapshot Z80/SLT/SNA/SNX/SP/SZX, cartucce IF2 ROM e Timex DCK (sola lettura);
